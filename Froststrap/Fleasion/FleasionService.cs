@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 RoseStrap
+// SPDX-FileCopyrightText: 2026 HoleStrap
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -486,7 +486,7 @@ internal static class FleasionService
             SaveManifest(manifest);
 
             if (restored > 0)
-                App.Logger.Info($"Restored {restored} overlay file(s) from RoseStrap's Fleasion backups.");
+                App.Logger.Info($"Restored {restored} overlay file(s) from HoleStrap's Fleasion backups.");
         }
         catch (Exception ex)
         {

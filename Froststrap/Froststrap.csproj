@@ -19,14 +19,14 @@ SPDX-License-Identifier: MPL-2.0
     <FileVersion>$(AppVersion)</FileVersion>
     <InformationalVersion>$(InfAppVersion)</InformationalVersion>
     <AssemblyName>froststrap</AssemblyName>
-    <Company>RoseStrap</Company>
-    <Product>RoseStrap</Product>
-    <AssemblyTitle>RoseStrap</AssemblyTitle>
-    <Copyright>Copyright © RoseStrap (fork of Froststrap)</Copyright>
+    <Company>HoleStrap</Company>
+    <Product>HoleStrap</Product>
+    <AssemblyTitle>HoleStrap</AssemblyTitle>
+    <Copyright>Copyright © HoleStrap (fork of Froststrap)</Copyright>
     <RootNamespace>Froststrap</RootNamespace>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <NeutralLanguage>en</NeutralLanguage>
-    <Description>RoseStrap - a Linux-focused Roblox launcher based on Froststrap/Fishstrap</Description>
+    <Description>HoleStrap - a Linux-focused Roblox launcher based on Froststrap/Fishstrap</Description>
     <ApplicationIcon>../build/win.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <WindowsPackageType>None</WindowsPackageType>

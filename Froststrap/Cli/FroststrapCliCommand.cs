@@ -7,13 +7,13 @@ using DotMake.CommandLine;
 namespace Froststrap.Cli;
 
 [CliCommand(
-    Name = "rosestrap",
-    Description = "RoseStrap - a Linux-focused Roblox launcher based on Froststrap/Fishstrap\n\n" +
+    Name = "holestrap",
+    Description = "HoleStrap - a Linux-focused Roblox launcher based on Froststrap/Fishstrap\n\n" +
         "Examples:\n" +
-        "  rosestrap --player \"roblox-player:1+launchmode:play+channel:zcontrol\"\n" +
-        "  rosestrap --player \"sober://launch?launchmode=play&channel=zcontrol\"\n" +
-        "  rosestrap --studio \"place.rbxl\"\n" +
-        "  rosestrap --settings --console",
+        "  holestrap --player \"roblox-player:1+launchmode:play+channel:zcontrol\"\n" +
+        "  holestrap --player \"sober://launch?launchmode=play&channel=zcontrol\"\n" +
+        "  holestrap --studio \"place.rbxl\"\n" +
+        "  holestrap --settings --console",
     ShortFormAutoGenerate = CliNameAutoGenerate.None)]
 internal sealed class FroststrapCliCommand
 {

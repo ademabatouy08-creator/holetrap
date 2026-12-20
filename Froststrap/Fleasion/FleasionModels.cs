@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 RoseStrap
+// SPDX-FileCopyrightText: 2026 HoleStrap
 //
 // SPDX-License-Identifier: MPL-2.0
 

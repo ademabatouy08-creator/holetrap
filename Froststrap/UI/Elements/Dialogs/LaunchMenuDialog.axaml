@@ -15,7 +15,7 @@ SPDX-License-Identifier: MPL-2.0
                      xmlns:ic="clr-namespace:LucideAvalonia;assembly=LucideAvalonia"
                      xmlns:enums="using:Froststrap.Enums"
                      x:DataType="vm:LaunchMenuViewModel"
-                     Title="RoseStrap"
+                     Title="HoleStrap"
                      Width="420"
                      SizeToContent="Height"
                      CanResize="False"
@@ -27,7 +27,7 @@ SPDX-License-Identifier: MPL-2.0
                 <Image Width="64" Height="64" Source="avares://Froststrap/Resources/BootstrapperIcons/Froststrap.png"
                        RenderOptions.BitmapInterpolationMode="HighQuality"/>
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Name="LaunchTitle" Text="RoseStrap" FontSize="28" FontWeight="Bold" />
+                    <TextBlock Name="LaunchTitle" Text="HoleStrap" FontSize="28" FontWeight="Bold" />
                     <TextBlock Text="{Binding Version}"
                                FontSize="13"
                                Foreground="{DynamicResource TextFillColorTertiaryBrush}" />

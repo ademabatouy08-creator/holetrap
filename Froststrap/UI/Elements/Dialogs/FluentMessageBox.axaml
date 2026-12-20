@@ -10,7 +10,7 @@ SPDX-License-Identifier: MPL-2.0
         xmlns:base="using:Froststrap.UI.Elements.Base"
         xmlns:ic="clr-namespace:LucideAvalonia;assembly=LucideAvalonia"
         xmlns:md="using:Froststrap.UI.Elements.Controls"
-        Title="RoseStrap"
+        Title="HoleStrap"
         MinWidth="340" MaxWidth="520" SizeToContent="WidthAndHeight" CanResize="False"
         WindowStartupLocation="CenterScreen">
 

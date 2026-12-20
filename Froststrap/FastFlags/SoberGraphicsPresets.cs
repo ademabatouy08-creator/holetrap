@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 RoseStrap
+// SPDX-FileCopyrightText: 2026 HoleStrap
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -116,7 +116,7 @@ internal static class SoberGraphicsPresets
         if (App.Clients.Player.SettingsSync is SoberSettingsSync soberSync)
             soberSync.ApplyGraphicsPreset(preset, normalized);
 
-        // Keep RoseStrap's own FastFlag manager (the editor and ClientAppSettings) in sync.
+        // Keep HoleStrap's own FastFlag manager (the editor and ClientAppSettings) in sync.
         if (App.FastFlags is not null)
         {
             App.FastFlags.suspendUndoSnapshot = true;

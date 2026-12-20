@@ -68,7 +68,7 @@ internal sealed partial class MainWindowViewModel : NotifyPropertyChangedViewMod
             var file = await topLevel.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
             {
                 Title = Strings.Menu_Diagnostics_Screenshot_Header,
-                SuggestedFileName = $"RoseStrap-{DateTime.Now:yyyyMMdd-HHmmss}.png",
+                SuggestedFileName = $"HoleStrap-{DateTime.Now:yyyyMMdd-HHmmss}.png",
                 FileTypeChoices = [FilePickerFileTypes.ImagePng]
             });
 

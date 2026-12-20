@@ -1,4 +1,4 @@
-﻿// SPDX-FileCopyrightText: 2026 RoseStrap
+﻿// SPDX-FileCopyrightText: 2026 HoleStrap
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -130,7 +130,7 @@ internal sealed class FleasionViewModel : NotifyPropertyChangedViewModel
     public string OverlayPath => FleasionService.OverlayRoot;
     public bool HasRules => Rules.Count > 0;
     public bool HasCustomFont => File.Exists(Paths.CustomFont);
-    public string BackupSummary => $"{FleasionService.BackupCount()} fichier(s) dans asset_overlay suivis par RoseStrap";
+    public string BackupSummary => $"{FleasionService.BackupCount()} fichier(s) dans asset_overlay suivis par HoleStrap";
     public bool HasBackups => FleasionService.HasOverlayBackups();
 
     private static readonly Dictionary<string, byte[]> FontHeaders = new(StringComparer.OrdinalIgnoreCase)
@@ -259,7 +259,7 @@ internal sealed class FleasionViewModel : NotifyPropertyChangedViewModel
         var file = await window.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
             Title = "Exporter la configuration Fleasion",
-            SuggestedFileName = "RoseStrap-Fleasion-rules.json",
+            SuggestedFileName = "HoleStrap-Fleasion-rules.json",
             FileTypeChoices = [new FilePickerFileType("Configuration Fleasion") { Patterns = ["*.json"] }]
         });
 
@@ -354,7 +354,7 @@ internal sealed class FleasionViewModel : NotifyPropertyChangedViewModel
         NotifyStateChanged();
         StatusMessage = restored > 0
             ? $"{restored} fichier(s) restauré(s) dans asset_overlay."
-            : "Aucune sauvegarde RoseStrap à restaurer dans asset_overlay.";
+            : "Aucune sauvegarde HoleStrap à restaurer dans asset_overlay.";
     }
 
     private async Task ChooseSkyFolderAsync()
@@ -384,7 +384,7 @@ internal sealed class FleasionViewModel : NotifyPropertyChangedViewModel
         NotifyStateChanged();
         StatusMessage = restored > 0
             ? "Ciel personnalisé retiré (textures d'origine restaurées)."
-            : "Aucun ciel personnalisé géré par RoseStrap.";
+            : "Aucun ciel personnalisé géré par HoleStrap.";
     }
 
     private async Task ChooseFontAsync()

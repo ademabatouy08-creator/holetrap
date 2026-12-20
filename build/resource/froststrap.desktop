@@ -1,9 +1,9 @@
 [Desktop Entry]
 Categories=Game;Utility;
-Comment=RoseStrap — a Linux-focused Roblox bootstrapper with Fleasion tools, graphics presets and deep customization.
+Comment=HoleStrap — a Linux-focused Roblox bootstrapper with Fleasion tools, graphics presets and deep customization.
 Exec=froststrap %u
 Icon=froststrap
 MimeType=x-scheme-handler/roblox;x-scheme-handler/roblox-player;x-scheme-handler/roblox-studio;x-scheme-handler/roblox-studio-auth;x-scheme-handler/sober;
-Name=RoseStrap
+Name=HoleStrap
 Type=Application
 Version={}

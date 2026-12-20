@@ -13,7 +13,7 @@ SPDX-License-Identifier: MPL-2.0
                          Width="600" Height="400"
                          CanResize="False"
                          WindowStartupLocation="CenterScreen"
-                         Title="RoseStrap"
+                         Title="HoleStrap"
                          ExtendClientAreaToDecorationsHint="True"
                          Background="Transparent"
                          TransparencyLevelHint="Transparent">

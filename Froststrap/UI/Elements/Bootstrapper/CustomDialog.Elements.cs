@@ -463,7 +463,7 @@ namespace Froststrap.UI.Elements.Bootstrapper
             dialog.Margin = new Thickness(0, 0, 0, 0);
             dialog.Padding = new Thickness(0, 0, 0, 0);
 
-            string? title = xmlElement.Attribute("Title")?.Value?.ToString() ?? "RoseStrap";
+            string? title = xmlElement.Attribute("Title")?.Value?.ToString() ?? "HoleStrap";
             dialog.Title = title;
 
             bool ignoreTitleBarInset = ParseXmlAttribute<bool>(xmlElement, "IgnoreTitleBarInset", false);
@@ -500,7 +500,7 @@ namespace Froststrap.UI.Elements.Bootstrapper
             dialog.RootTitleBar.ShowMaximize = ParseXmlAttribute<bool>(xmlElement, "ShowMaximize", false);
             dialog.RootTitleBar.ShowClose = ParseXmlAttribute<bool>(xmlElement, "ShowClose", true);
 
-            string? title = xmlElement.Attribute("Title")?.Value ?? "RoseStrap";
+            string? title = xmlElement.Attribute("Title")?.Value ?? "HoleStrap";
             dialog.RootTitleBar.Title = title;
 
             if (GlobalViewModel.IsMacOS)

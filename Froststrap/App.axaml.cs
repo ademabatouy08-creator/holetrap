@@ -362,7 +362,7 @@ internal sealed partial class App : Application
         }
 
         using var aumidKey = baseKey.CreateSubKey(aumidKeyPath);
-        aumidKey.SetValue("DisplayName", "RoseStrap");
+        aumidKey.SetValue("DisplayName", "HoleStrap");
         aumidKey.SetValue("IconBackgroundColor", "FFDDDDDD");
         aumidKey.SetValue("IconUri", iconPath);
         Logger.Info("Created AUMID registry key.");

@@ -45,7 +45,7 @@ SPDX-License-Identifier: MPL-2.0
             </Grid>
 
             <controls:SectionHeader
-                Title="RoseStrap"
+                Title="HoleStrap"
                 Description="{l:Tr Menu_Deployment_Froststrap_Description}" />
 
             <controls:OptionControl

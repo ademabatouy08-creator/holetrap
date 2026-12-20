@@ -9,7 +9,7 @@ SPDX-License-Identifier: MPL-2.0
                          xmlns:base="using:Froststrap.UI.Elements.Bootstrapper.Base"
                          xmlns:controls="using:Froststrap.UI.Elements.Controls"
                          x:Class="Froststrap.UI.Elements.Bootstrapper.CustomDialog"
-                         Title="RoseStrap"
+                         Title="HoleStrap"
                          Width="800"
                          Height="450"
                          MinWidth="150"
@@ -22,7 +22,7 @@ SPDX-License-Identifier: MPL-2.0
     <Grid RowDefinitions="Auto,*">
         <controls:TitleBar
             x:Name="RootTitleBar"
-            Title="RoseStrap"
+            Title="HoleStrap"
             Grid.Row="0"
             ZIndex="1001"
             ShowClose="False"

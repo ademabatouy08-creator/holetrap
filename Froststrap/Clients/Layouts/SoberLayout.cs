@@ -50,7 +50,7 @@ internal sealed class SoberLayout : ClientLayoutBase
     public override ClientInstall Resolve(ClientResolveContext context)
     {
         // Sober is a Flatpak and keeps everything in Flatpak's per-user app directory.
-        // RoseStrap does not own or mirror that directory, it reads and writes in place.
+        // HoleStrap does not own or mirror that directory, it reads and writes in place.
         string root = Path.Combine(context.UserProfile, ".var", "app", SoberClient.FlatpakId);
         string data = Path.Combine(root, "data", "sober");
 

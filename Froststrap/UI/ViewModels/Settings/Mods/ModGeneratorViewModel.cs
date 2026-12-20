@@ -589,7 +589,7 @@ namespace Froststrap.UI.ViewModels.Settings.Mods
                             return await visualRoot.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
                             {
                                 Title = "Save Froststrap Mod",
-                                SuggestedFileName = $"RoseStrapMod_{SolidColorHex}.zip",
+                                SuggestedFileName = $"HoleStrapMod_{SolidColorHex}.zip",
                                 DefaultExtension = ".zip",
                                 FileTypeChoices = [new FilePickerFileType("Zip Archive") { Patterns = ["*.zip"] }]
                             });

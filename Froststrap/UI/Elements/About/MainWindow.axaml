@@ -130,7 +130,7 @@ SPDX-License-Identifier: MPL-2.0
                     Icon="SquareArrowOutUpRight"
                     Content="{l:Tr Menu_About_GithubRepository}"
                     Command="{x:Static gv:GlobalViewModel.OpenWebpageCommand}"
-                    CommandParameter="https://github.com/Abeg-Ashford/RoseStrap" />
+                    CommandParameter="https://github.com/Abeg-Ashford/HoleStrap" />
 
                 <controls:IconButton
                     FontWeight="SemiBold"
@@ -150,7 +150,7 @@ SPDX-License-Identifier: MPL-2.0
                     Icon="Flag"
                     Content="{l:Tr Menu_About_ReportIssue}"
                     Command="{x:Static gv:GlobalViewModel.OpenWebpageCommand}"
-                    CommandParameter="https://github.com/Abeg-Ashford/RoseStrap/issues" />
+                    CommandParameter="https://github.com/Abeg-Ashford/HoleStrap/issues" />
 
                 <controls:IconButton
                     FontWeight="SemiBold"

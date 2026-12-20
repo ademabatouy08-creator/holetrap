@@ -200,7 +200,7 @@ namespace Froststrap
         }
 
         /// <summary>
-        /// RoseStrap accepts the friendly <c>sober://</c> scheme alongside Roblox's own
+        /// HoleStrap accepts the friendly <c>sober://</c> scheme alongside Roblox's own
         /// <c>roblox://</c>, rewriting it before the launch pipeline sees the URI.
         /// </summary>
         private static string NormalizeUri(string arg)
