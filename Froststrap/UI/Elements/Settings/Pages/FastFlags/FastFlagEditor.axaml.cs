@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Froststrap
+﻿// SPDX-FileCopyrightText: 2026 Froststrap
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -9,6 +9,7 @@ using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using Froststrap.FastFlags;
 using Froststrap.UI.Elements.Controls;
 using Froststrap.UI.Elements.Dialogs;
 using Froststrap.UI.Utility;
@@ -84,7 +85,8 @@ namespace Froststrap.UI.Elements.Settings.Pages.FastFlags
                     Value = pair.Value?.ToString() ?? "",
                     Preset = presetFlags.Contains(pair.Key)
                         ? LucideIconNames.CircleCheck
-                        : LucideIconNames.CircleX
+                        : LucideIconNames.CircleX,
+                    Verdict = FlagAllowlist.GetLabel(FlagAllowlist.GetVerdict(pair.Key))
                 }));
 
             _dataGrid.ItemsSource ??= _fastFlagList;
@@ -168,7 +170,8 @@ namespace Froststrap.UI.Elements.Settings.Pages.FastFlags
                 entry = new FastFlag
                 {
                     Name = name,
-                    Value = value
+                    Value = value,
+                    Verdict = FlagAllowlist.GetLabel(FlagAllowlist.GetVerdict(name))
                 };
 
                 if (!name.Contains(_searchFilter, StringComparison.OrdinalIgnoreCase))
@@ -578,18 +581,25 @@ namespace Froststrap.UI.Elements.Settings.Pages.FastFlags
 
         private static async Task<HashSet<string>?> LoadAllowedFlagsAsync()
         {
-            var remoteManager = new RemoteDataManager();
-            await remoteManager.LoadData();
-
-            var allowedFlags = DecodeBase64Flags(remoteManager.Prop.AllowedFastFlags);
-            if (allowedFlags.Count == 0)
+            try
             {
-                App.Logger.Warn("FastFlag allowlist is unavailable");
-                return null;
+                var remoteManager = new RemoteDataManager();
+                await remoteManager.LoadData();
+
+                var allowedFlags = DecodeBase64Flags(remoteManager.Prop.AllowedFastFlags);
+                if (allowedFlags.Count > 0)
+                {
+                    App.Logger.Info($"Loaded {allowedFlags.Count} allowed flags.");
+                    return allowedFlags;
+                }
+            }
+            catch (Exception ex)
+            {
+                App.Logger.Warn($"Could not fetch the remote FastFlag allowlist: {ex.Message}");
             }
 
-            App.Logger.Info($"Loaded {allowedFlags.Count} allowed flags.");
-            return allowedFlags;
+            App.Logger.Warn("FastFlag allowlist is unavailable; using the built-in 18-flag allowlist.");
+            return new HashSet<string>(FlagAllowlist.Flags, StringComparer.Ordinal);
         }
 
         private static HashSet<string> DecodeBase64Flags(string? base64)
@@ -664,6 +674,7 @@ namespace Froststrap.UI.Elements.Settings.Pages.FastFlags
 
             var presetFlags = FastFlagManager.PresetFlags.Values;
             entry.Preset = presetFlags.Contains(newText) ? LucideIconNames.CircleCheck : LucideIconNames.CircleX;
+            entry.Verdict = FlagAllowlist.GetLabel(FlagAllowlist.GetVerdict(newText));
 
             App.FastFlags.suspendUndoSnapshot = false;
 

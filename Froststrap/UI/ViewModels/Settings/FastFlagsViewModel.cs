@@ -55,6 +55,27 @@ namespace Froststrap.UI.ViewModels.Settings
             App.Logger.Info("OpenFastFlagEditorCommand completed");
         });
 
+        private IRelayCommand<string>? _applyGraphicsPresetCommand;
+        public IRelayCommand<string> ApplyGraphicsPresetCommand =>
+            _applyGraphicsPresetCommand ??= new RelayCommand<string>(ApplyGraphicsPreset);
+
+        private void ApplyGraphicsPreset(string? id)
+        {
+            var preset = global::Froststrap.FastFlags.SoberGraphicsPresets.All.FirstOrDefault(p =>
+                string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase));
+            if (preset is null)
+                return;
+
+            global::Froststrap.FastFlags.SoberGraphicsPresets.Apply(preset);
+            RequestPageReloadEvent?.Invoke(this, EventArgs.Empty);
+            OnPropertyChanged(string.Empty);
+            OnPropertyChanged(nameof(SelectedMSAALevel));
+            OnPropertyChanged(nameof(SelectedRenderingMode));
+            OnPropertyChanged(nameof(SelectedRenderingModeItem));
+            OnPropertyChanged(nameof(SelectedQualityLevel));
+            OnPropertyChanged(nameof(SelectedTextureQuality));
+        }
+
         public bool RemoveGrass
         {
             get =>

@@ -122,13 +122,13 @@ namespace Froststrap.Integrations
                 Assets = new Assets
                 {
                     LargeImageKey = "froststrap",
-                    LargeImageText = "Froststrap",
+                    LargeImageText = "RoseStrap",
                     SmallImageKey = "checkmark",
                     SmallImageText = DiscordPresenceHelper.Truncate($"{App.Version}", 128)
                 },
                 Buttons =
                 [
-                    new Button { Label = "GitHub", Url = "https://github.com/Froststrap/Froststrap" },
+                    new Button { Label = "GitHub", Url = "https://github.com/Abeg-Ashford/RoseStrap" },
                     new Button { Label = "Discord", Url = "https://discord.gg/KdR9vpRcUN" }
                 ]
             };

@@ -1108,7 +1108,7 @@ namespace Froststrap.UI.ViewModels.Settings
             {
                 Title = "Export Gradient",
                 FileTypeChoices = [new FilePickerFileType("JSON Files") { Patterns = JsonPatterns }],
-                SuggestedFileName = "Froststrap Gradient Background.json"
+                SuggestedFileName = "RoseStrap Gradient Background.json"
             });
 
             if (file == null) return;

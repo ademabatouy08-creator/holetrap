@@ -53,6 +53,7 @@ internal sealed class MainWindowViewModel : ObservableObject, ILanguageAware
         ["communitymods"] = LucideIconNames.House,
         ["custommods"] = LucideIconNames.List,
         ["modgenerator"] = LucideIconNames.PaintbrushVertical,
+        ["fleasion"] = LucideIconNames.WandSparkles,
     };
 
     private object? _currentPage;
@@ -152,6 +153,7 @@ internal sealed class MainWindowViewModel : ObservableObject, ILanguageAware
     public IRelayCommand NavigateToCommunityModsCommand { get; }
     public IRelayCommand NavigateToPresetModsCommand { get; }
     public IRelayCommand NavigateToModGeneratorCommand { get; }
+    public IRelayCommand NavigateToFleasionCommand { get; }
 
     public ICommand OpenAboutCommand { get; }
     public ICommand SaveSettingsCommand { get; }
@@ -195,7 +197,8 @@ internal sealed class MainWindowViewModel : ObservableObject, ILanguageAware
             ["fastflageditor"] = () => new FastFlagEditorViewModel(this),
             ["communitymods"] = () => new CommunityModsViewModel(),
             ["modgenerator"] = () => new ModGeneratorViewModel(),
-            ["custommods"] = () => new ModsViewModel()
+            ["custommods"] = () => new ModsViewModel(),
+            ["fleasion"] = () => new FleasionViewModel()
         };
 
         NavigateToIntegrationsCommand = new RelayCommand(() => Navigate("integrations", () => Strings.Menu_Integrations_Title, () => Strings.Menu_Integrations_Description, _pageFactories["integrations"]));
@@ -208,6 +211,7 @@ internal sealed class MainWindowViewModel : ObservableObject, ILanguageAware
         NavigateToShortcutsCommand = new RelayCommand(() => Navigate("shortcuts", () => Strings.Common_Shortcuts, () => Strings.Menu_Shortcuts_Description, _pageFactories["shortcuts"]));
         NavigateToQuickPlayCommand = new RelayCommand(() => Navigate("quickplay", () => Strings.Menu_QuickPlay_Title, () => Strings.Menu_QuickPlay_Description, _pageFactories["quickplay"]));
         NavigateToChannelsCommand = new RelayCommand(() => Navigate("channels", () => Strings.Common_Deployment, () => Strings.Menu_Channel_Description, _pageFactories["channels"]));
+        NavigateToFleasionCommand = new RelayCommand(() => Navigate("fleasion", () => Strings.Menu_Fleasion_Title, () => Strings.Menu_Fleasion_Description, _pageFactories["fleasion"]));
 
         NavigateToGlobalSettingsEditorCommand = new RelayCommand(() =>
         {
@@ -383,6 +387,9 @@ internal sealed class MainWindowViewModel : ObservableObject, ILanguageAware
                 break;
             case "Froststrap.UI.ViewModels.Settings.Mods.ModGeneratorViewModel":
                 NavigateToModGeneratorCommand.Execute(null);
+                break;
+            case "Froststrap.UI.ViewModels.Settings.FleasionViewModel":
+                NavigateToFleasionCommand.Execute(null);
                 break;
             case "Froststrap.UI.ViewModels.Settings.RegionSelectorViewModel":
                 NavigateToQuickPlayCommand.Execute(null);

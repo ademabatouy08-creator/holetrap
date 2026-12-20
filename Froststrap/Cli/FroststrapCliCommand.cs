@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Froststrap
+﻿// SPDX-FileCopyrightText: 2026 Froststrap
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -7,12 +7,13 @@ using DotMake.CommandLine;
 namespace Froststrap.Cli;
 
 [CliCommand(
-    Name = "froststrap",
-    Description = "Froststrap - A Fishstrap fork\n\n" +
+    Name = "rosestrap",
+    Description = "RoseStrap - a Linux-focused Roblox launcher based on Froststrap/Fishstrap\n\n" +
         "Examples:\n" +
-        "  froststrap --player \"roblox-player:1+launchmode:play+channel:zcontrol\"\n" +
-        "  froststrap --studio \"place.rbxl\"\n" +
-        "  froststrap --settings --console",
+        "  rosestrap --player \"roblox-player:1+launchmode:play+channel:zcontrol\"\n" +
+        "  rosestrap --player \"sober://launch?launchmode=play&channel=zcontrol\"\n" +
+        "  rosestrap --studio \"place.rbxl\"\n" +
+        "  rosestrap --settings --console",
     ShortFormAutoGenerate = CliNameAutoGenerate.None)]
 internal sealed class FroststrapCliCommand
 {
@@ -75,7 +76,7 @@ internal sealed class FroststrapCliCommand
     public bool NoGpu { get; set; }
 
     [CliArgument(
-        Description = "Roblox launch URI (roblox:, roblox-player:, roblox-studio:), " +
+        Description = "Roblox launch URI (roblox:, roblox-player:, roblox-studio:, sober:), " +
             "a version-<hash> pin, or a Roblox Studio place file")]
     public string[] Targets { get; set; } = [];
 }

@@ -75,7 +75,7 @@ internal sealed class NotifyIconWrapper : IDisposable
         _trayIcon = new TrayIcon
         {
             Icon = new WindowIcon(AssetLoader.Open(iconUri)),
-            ToolTipText = "Froststrap",
+            ToolTipText = "RoseStrap",
             Menu = nativeMenu
         };
 

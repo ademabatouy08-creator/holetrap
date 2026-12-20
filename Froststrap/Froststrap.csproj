@@ -1,4 +1,4 @@
-<!--
+﻿<!--
 SPDX-FileCopyrightText: 2026 Froststrap
 
 SPDX-License-Identifier: MPL-2.0
@@ -19,14 +19,14 @@ SPDX-License-Identifier: MPL-2.0
     <FileVersion>$(AppVersion)</FileVersion>
     <InformationalVersion>$(InfAppVersion)</InformationalVersion>
     <AssemblyName>froststrap</AssemblyName>
-    <Company>Froststrap</Company>
-    <Product>Froststrap</Product>
-    <AssemblyTitle>Froststrap</AssemblyTitle>
-    <Copyright>Copyright © Froststrap</Copyright>
+    <Company>RoseStrap</Company>
+    <Product>RoseStrap</Product>
+    <AssemblyTitle>RoseStrap</AssemblyTitle>
+    <Copyright>Copyright © RoseStrap (fork of Froststrap)</Copyright>
     <RootNamespace>Froststrap</RootNamespace>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <NeutralLanguage>en</NeutralLanguage>
-    <Description>A Fishstrap fork</Description>
+    <Description>RoseStrap - a Linux-focused Roblox launcher based on Froststrap/Fishstrap</Description>
     <ApplicationIcon>../build/win.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <WindowsPackageType>None</WindowsPackageType>

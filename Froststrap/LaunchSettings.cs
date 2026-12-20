@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Froststrap
+﻿// SPDX-FileCopyrightText: 2026 Froststrap
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -110,7 +110,7 @@ namespace Froststrap
 
             if (targets.Length > 0)
             {
-                string arg = targets[0];
+                string arg = NormalizeUri(targets[0]);
 
                 if (arg.StartsWith("roblox:", StringComparison.OrdinalIgnoreCase)
                     || arg.StartsWith("roblox-player:", StringComparison.OrdinalIgnoreCase))
@@ -166,8 +166,9 @@ namespace Froststrap
                 return true;
             }
 
-            foreach (string arg in args ?? Args)
+            foreach (string rawArg in args ?? Args)
             {
+                string arg = NormalizeUri(rawArg);
                 if (arg.StartsWith("roblox:", StringComparison.OrdinalIgnoreCase)
                     || arg.StartsWith("roblox-player:", StringComparison.OrdinalIgnoreCase))
                 {
@@ -196,6 +197,19 @@ namespace Froststrap
             }
 
             return false;
+        }
+
+        /// <summary>
+        /// RoseStrap accepts the friendly <c>sober://</c> scheme alongside Roblox's own
+        /// <c>roblox://</c>, rewriting it before the launch pipeline sees the URI.
+        /// </summary>
+        private static string NormalizeUri(string arg)
+        {
+            if (arg.StartsWith("sober://", StringComparison.OrdinalIgnoreCase))
+                return "roblox://" + arg[8..];
+            if (arg.StartsWith("sober:", StringComparison.OrdinalIgnoreCase))
+                return "roblox:" + arg[6..];
+            return arg;
         }
 
         private void ParseGameShortcut(string data)

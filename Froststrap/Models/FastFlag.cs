@@ -30,5 +30,7 @@ namespace Froststrap.Models
             get => _value;
             set => SetProperty(ref _value, value);
         }
+
+        public string Verdict { get; set; } = string.Empty;
     }
 }

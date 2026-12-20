@@ -24,7 +24,7 @@ SPDX-License-Identifier: MPL-2.0
     >
         <StackPanel Margin="14,10">
             <controls:SectionHeader
-                Title="Froststrap"
+                Title="RoseStrap"
                 Description="{l:Tr Menu_Appearance_Froststrap_Description}"
                 Margin="0,4,0,4" />
 
@@ -548,7 +548,7 @@ SPDX-License-Identifier: MPL-2.0
             <controls:OptionControl
                 Header="{l:Tr Menu_Appearance_CustomisationTitle_Title}"
                 Description="{l:Tr Menu_Appearance_CustomisationTitle_Description}">
-                <TextBox Width="200" PlaceholderText="Froststrap" Text="{Binding Title, Mode=TwoWay}" />
+                <TextBox Width="200" PlaceholderText="RoseStrap" Text="{Binding Title, Mode=TwoWay}" />
             </controls:OptionControl>
         </StackPanel>
     </ScrollViewer>

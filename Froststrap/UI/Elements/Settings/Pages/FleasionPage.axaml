@@ -1,0 +1,196 @@
+<!--
+SPDX-FileCopyrightText: 2026 RoseStrap
+
+SPDX-License-Identifier: MPL-2.0
+-->
+
+<UserControl
+    x:Class="Froststrap.UI.Elements.Settings.Pages.FleasionPage"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Froststrap.UI.Elements.Controls"
+    xmlns:l="using:Froststrap.UI.Localisation"
+    xmlns:vm="using:Froststrap.UI.ViewModels.Settings"
+    x:DataType="vm:FleasionViewModel">
+
+    <ScrollViewer
+        Grid.Row="1"
+        VerticalScrollBarVisibility="Hidden"
+        IsScrollInertiaEnabled="True">
+        <StackPanel Margin="14,10" Spacing="8">
+            <controls:SectionHeader
+                Title="{l:Tr Menu_Fleasion_Title}"
+                Description="{l:Tr Menu_Fleasion_Description}" />
+
+            <controls:Card Padding="16,12">
+                <StackPanel Spacing="8">
+                    <TextBlock
+                        Text="{l:Tr Menu_Fleasion_Intro}"
+                        TextWrapping="Wrap" />
+                    <TextBlock
+                        Text="{Binding OverlayPath}"
+                        FontSize="12"
+                        Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                        TextWrapping="Wrap" />
+                    <TextBlock
+                        Text="{Binding StatusMessage}"
+                        FontWeight="SemiBold"
+                        TextWrapping="Wrap" />
+
+                    <WrapPanel Orientation="Horizontal">
+                        <Button
+                            Margin="0,0,8,8"
+                            Content="{l:Tr Menu_Fleasion_Import}"
+                            Command="{Binding ImportFromFleasionCommand}"
+                            IsVisible="{Binding IsFleasionDetected}" />
+                        <Button
+                            Margin="0,0,8,8"
+                            Content="{l:Tr Menu_Fleasion_ImportConfig}"
+                            Command="{Binding ImportConfigCommand}" />
+                        <Button
+                            Margin="0,0,8,8"
+                            Content="{l:Tr Menu_Fleasion_Export}"
+                            Command="{Binding ExportConfigCommand}" />
+                        <Button
+                            Margin="0,0,8,8"
+                            Content="{l:Tr Menu_Fleasion_AddFolder}"
+                            Command="{Binding AddLocalFolderCommand}" />
+                        <Button
+                            Margin="0,0,8,8"
+                            Content="{l:Tr Menu_Fleasion_AddFile}"
+                            Command="{Binding AddLocalFileCommand}" />
+                    </WrapPanel>
+                </StackPanel>
+            </controls:Card>
+
+            <controls:SectionHeader
+                Title="{l:Tr Menu_Fleasion_Rules_Title}"
+                Description="{l:Tr Menu_Fleasion_Rules_Description}" />
+
+            <TextBlock
+                Text="{l:Tr Menu_Fleasion_NoRules}"
+                IsVisible="{Binding !HasRules}"
+                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                TextWrapping="Wrap" />
+
+            <ItemsControl ItemsSource="{Binding Rules}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="vm:FleasionRuleItem">
+                        <controls:Card Margin="0,4" Padding="16,12">
+                            <Grid
+                                ColumnDefinitions="Auto,*,Auto"
+                                RowDefinitions="Auto,Auto"
+                                ColumnSpacing="12"
+                                RowSpacing="6">
+                                <CheckBox
+                                    Grid.Row="0"
+                                    Grid.Column="0"
+                                    VerticalAlignment="Center"
+                                    IsChecked="{Binding Enabled, Mode=TwoWay}" />
+
+                                <StackPanel Grid.Row="0" Grid.Column="1">
+                                    <TextBox
+                                        Text="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                        Background="Transparent"
+                                        BorderThickness="0"
+                                        FontWeight="SemiBold" />
+                                    <TextBlock
+                                        Text="{Binding LocalPath}"
+                                        FontSize="11"
+                                        Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                        TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+
+                                <Button
+                                    Grid.Row="0"
+                                    Grid.Column="2"
+                                    VerticalAlignment="Center"
+                                    Content="{l:Tr Menu_Fleasion_Remove}"
+                                    Command="{Binding RemoveCommand}" />
+
+                                <StackPanel
+                                    Grid.Row="1"
+                                    Grid.Column="1"
+                                    Grid.ColumnSpan="2"
+                                    Spacing="4"
+                                    IsVisible="{Binding CanEditTarget}">
+                                    <TextBlock
+                                        Text="{l:Tr Menu_Fleasion_Target}"
+                                        FontSize="12"
+                                        Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                    <TextBox
+                                        Text="{Binding TargetPath, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                        PlaceholderText="content/textures/..." />
+                                </StackPanel>
+
+                                <TextBlock
+                                    Grid.Row="1"
+                                    Grid.Column="2"
+                                    VerticalAlignment="Bottom"
+                                    FontSize="11"
+                                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                    Text="{Binding Status}" />
+                            </Grid>
+                        </controls:Card>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <WrapPanel Orientation="Horizontal">
+                <Button
+                    Margin="0,0,8,8"
+                    Content="{l:Tr Menu_Fleasion_Apply}"
+                    Command="{Binding ApplyRulesCommand}" />
+                <Button
+                    Margin="0,0,8,8"
+                    Content="{l:Tr Menu_Fleasion_Restore}"
+                    Command="{Binding RestoreOverlayCommand}" />
+            </WrapPanel>
+
+            <controls:SectionHeader
+                Title="{l:Tr Menu_Fleasion_Sky_Title}"
+                Description="{l:Tr Menu_Fleasion_Sky_Description}" />
+
+            <WrapPanel Orientation="Horizontal">
+                <Button
+                    Margin="0,0,8,8"
+                    Content="{l:Tr Menu_Fleasion_Sky_Choose}"
+                    Command="{Binding ChooseSkyFolderCommand}" />
+                <Button
+                    Margin="0,0,8,8"
+                    Content="{l:Tr Menu_Fleasion_Sky_Remove}"
+                    Command="{Binding RemoveSkyCommand}" />
+            </WrapPanel>
+
+            <controls:SectionHeader
+                Title="{l:Tr Menu_Fleasion_Font_Title}"
+                Description="{l:Tr Menu_Fleasion_Font_Description}" />
+
+            <TextBlock
+                Text="{l:Tr Menu_Fleasion_Font_Active}"
+                IsVisible="{Binding HasCustomFont}"
+                FontWeight="SemiBold" />
+
+            <WrapPanel Orientation="Horizontal">
+                <Button
+                    Margin="0,0,8,8"
+                    Content="{l:Tr Menu_Fleasion_Font_Choose}"
+                    Command="{Binding ChooseFontCommand}" />
+                <Button
+                    Margin="0,0,8,8"
+                    Content="{l:Tr Menu_Fleasion_Font_Remove}"
+                    Command="{Binding RemoveFontCommand}"
+                    IsVisible="{Binding HasCustomFont}" />
+            </WrapPanel>
+
+            <controls:SectionHeader
+                Title="{l:Tr Menu_Fleasion_Backup_Title}"
+                Description="{l:Tr Menu_Fleasion_Backup_Description}" />
+
+            <TextBlock
+                Text="{Binding BackupSummary}"
+                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                TextWrapping="Wrap" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

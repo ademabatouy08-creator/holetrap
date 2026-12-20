@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 using Froststrap.Clients.Model;
+using Froststrap.Clients.Runtimes;
 
 namespace Froststrap.Clients.Layouts;
 
@@ -48,7 +49,9 @@ internal sealed class SoberLayout : ClientLayoutBase
 
     public override ClientInstall Resolve(ClientResolveContext context)
     {
-        string root = Path.Combine(context.VersionsRoot, "Sober");
+        // Sober is a Flatpak and keeps everything in Flatpak's per-user app directory.
+        // RoseStrap does not own or mirror that directory, it reads and writes in place.
+        string root = Path.Combine(context.UserProfile, ".var", "app", SoberClient.FlatpakId);
         string data = Path.Combine(root, "data", "sober");
 
         return new ClientInstall

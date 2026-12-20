@@ -118,6 +118,14 @@ SPDX-License-Identifier: MPL-2.0
                                 </DataTemplate>
                             </controls:AotDataGridColumn.CellTemplate>
                         </controls:AotDataGridColumn>
+
+                        <controls:AotDataGridColumn Width="120" Header="{l:Tr Menu_FastFlagEditor_Status}">
+                            <controls:AotDataGridColumn.CellTemplate>
+                                <DataTemplate x:DataType="model:FastFlag">
+                                    <TextBlock Text="{Binding Verdict}" VerticalAlignment="Center" Margin="8,0" />
+                                </DataTemplate>
+                            </controls:AotDataGridColumn.CellTemplate>
+                        </controls:AotDataGridColumn>
                     </controls:AotDataGrid.Columns>
                 </controls:AotDataGrid>
 

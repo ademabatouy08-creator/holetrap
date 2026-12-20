@@ -200,6 +200,12 @@ SPDX-License-Identifier: MPL-2.0
                     </ui:FANavigationViewItem.Icon>
                 </ui:FANavigationViewItem>
 
+                <ui:FANavigationViewItem Content="{l:Tr Menu_Fleasion_Title}" Tag="fleasion">
+                    <ui:FANavigationViewItem.Icon>
+                        <ic:Lucide Icon="WandSparkles" />
+                    </ui:FANavigationViewItem.Icon>
+                </ui:FANavigationViewItem>
+
                 <ui:FANavigationViewItem Name="gbs" Content="{l:Tr Menu_GlobalSettings_Title}" Tag="globalsettings">
                     <ui:FANavigationViewItem.Icon>
                         <ic:Lucide Icon="PenLine" />

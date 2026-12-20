@@ -2,12 +2,23 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+using System.Globalization;
+using System.Text.Json;
+
 namespace Froststrap.Clients.Providers;
 
 internal sealed class SoberSettingsManager : JsonManager<Dictionary<string, object>>
 {
     private static readonly JsonSerializerOptions _writeOptions = new() { WriteIndented = true };
-    private static readonly JsonSerializerOptions _readOptions = new() { ReadCommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
+    private static readonly JsonDocumentOptions _documentOptions = new()
+    {
+        CommentHandling = JsonCommentHandling.Skip,
+        AllowTrailingCommas = true
+    };
+
+    // Sober writes a warning block of // comments above the JSON. Keep it verbatim so a
+    // save never strips the user's only reminder that this file is edited by hand.
+    private string _commentHeader = string.Empty;
 
     public override string ClassName => nameof(SoberSettingsManager);
     public override string FileName => "config.json";
@@ -22,6 +33,7 @@ internal sealed class SoberSettingsManager : JsonManager<Dictionary<string, obje
         ["UseConsoleExperience"] = "use_console_experience",
         ["UseLibsecret"] = "use_libsecret",
         ["UseOpengl"] = "use_opengl",
+        ["GraphicsOptimizationMode"] = "graphics_optimization_mode",
         ["ServerLocationIndicatorEnabled"] = "server_location_indicator_enabled",
         ["DiscordRpcEnabled"] = "discord_rpc_enabled",
         ["DiscordRpcShowJoinButton"] = "discord_rpc_show_join_button",
@@ -99,9 +111,12 @@ internal sealed class SoberSettingsManager : JsonManager<Dictionary<string, obje
         try
         {
             string contents = File.ReadAllText(FileLocation);
-            var settings = JsonHelper.Deserialize<Dictionary<string, object>>(contents, _readOptions)
-                           ?? [];
-            Prop = settings;
+            _commentHeader = ExtractCommentHeader(contents);
+
+            using JsonDocument document = JsonDocument.Parse(contents, _documentOptions);
+            Prop = document.RootElement.ValueKind == JsonValueKind.Object
+                ? Normalize(document.RootElement) as Dictionary<string, object> ?? []
+                : [];
             Loaded = true;
             _savedHash = ComputeHash(Prop);
             App.Logger.Info("Loaded successfully!");
@@ -144,7 +159,7 @@ internal sealed class SoberSettingsManager : JsonManager<Dictionary<string, obje
             if (!string.IsNullOrEmpty(directory))
                 Directory.CreateDirectory(directory);
 
-            string contents = JsonHelper.Serialize(Prop, _writeOptions);
+            string contents = _commentHeader + JsonHelper.Serialize(Prop, _writeOptions);
             File.WriteAllText(FileLocation, contents);
             _savedHash = ComputeHash(Prop);
             App.Logger.Info("Save Complete!");
@@ -168,5 +183,37 @@ internal sealed class SoberSettingsManager : JsonManager<Dictionary<string, obje
             Prop[containerKey] = dict;
         }
         return dict;
+    }
+
+    /// <summary>
+    /// System.Text.Json hands back <see cref="JsonElement"/> for values typed as
+    /// <c>object</c>. Converting them to plain CLR values keeps nested objects (notably
+    /// <c>fflags</c>) editable, so a save never silently replaces them with an empty map.
+    /// </summary>
+    private static object? Normalize(JsonElement element) => element.ValueKind switch
+    {
+        JsonValueKind.Object => element.EnumerateObject().ToDictionary(p => p.Name, p => Normalize(p.Value)!),
+        JsonValueKind.Array => element.EnumerateArray().Select(e => Normalize(e)!).ToList(),
+        JsonValueKind.String => element.GetString(),
+        JsonValueKind.Number => element.TryGetInt64(out long integer) ? integer : element.GetDouble(),
+        JsonValueKind.True => true,
+        JsonValueKind.False => false,
+        _ => null
+    };
+
+    private static string ExtractCommentHeader(string contents)
+    {
+        var header = new List<string>();
+        foreach (ReadOnlySpan<char> line in contents.AsSpan().EnumerateLines())
+        {
+            string trimmed = line.Trim().ToString();
+            if (trimmed.Length == 0 && header.Count == 0)
+                continue;
+            if (!trimmed.StartsWith("//", StringComparison.Ordinal))
+                break;
+            header.Add(line.ToString());
+        }
+
+        return header.Count == 0 ? string.Empty : string.Join('\n', header) + "\n";
     }
 }

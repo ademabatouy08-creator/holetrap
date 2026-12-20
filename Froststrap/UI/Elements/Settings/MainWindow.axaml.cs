@@ -373,6 +373,7 @@ internal sealed partial class MainWindow : Base.AvaloniaWindow, ILanguageAware, 
             "shortcuts" => () => _viewModel?.NavigateToShortcutsCommand.Execute(null),
             "quickplay" => () => _viewModel?.NavigateToQuickPlayCommand.Execute(null),
             "channels" => () => _viewModel?.NavigateToChannelsCommand.Execute(null),
+            "fleasion" => () => _viewModel?.NavigateToFleasionCommand.Execute(null),
             _ => null
         };
     }
@@ -387,7 +388,8 @@ internal sealed partial class MainWindow : Base.AvaloniaWindow, ILanguageAware, 
         ["appearance"] = (() => Strings.Menu_Appearance_Title, LucideIconNames.Palette),
         ["globalsettings"] = (() => Strings.Menu_GlobalSettings_Title, LucideIconNames.PenLine),
         ["shortcuts"] = (() => Strings.Common_Shortcuts, LucideIconNames.Link2),
-        ["channels"] = (() => Strings.Common_Deployment, LucideIconNames.HardDriveUpload)
+        ["channels"] = (() => Strings.Common_Deployment, LucideIconNames.HardDriveUpload),
+        ["fleasion"] = (() => Strings.Menu_Fleasion_Title, LucideIconNames.WandSparkles)
     };
 
     [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "Deliberate: page views are long-lived UI objects owned by the page host")]
@@ -570,6 +572,7 @@ internal sealed partial class MainWindow : Base.AvaloniaWindow, ILanguageAware, 
         CommunityModsViewModel => new CommunityModsPage(),
         ModGeneratorViewModel => new ModGeneratorPage(),
         ModsViewModel => new ModsPage(),
+        FleasionViewModel => new FleasionPage(),
         _ => null
     };
 

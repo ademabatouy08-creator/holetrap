@@ -25,6 +25,45 @@ SPDX-License-Identifier: MPL-2.0
                 Description="{l:Tr Menu_FastFlags_Editor_Description}"
                 Command="{Binding OpenFastFlagEditorCommand}" />
 
+            <controls:SectionHeader
+                Title="{l:Tr Menu_GraphicsPresets_Title}"
+                Description="{l:Tr Menu_GraphicsPresets_Description}"
+                Margin="0,8,0,4" />
+
+            <WrapPanel Orientation="Horizontal">
+                <Button
+                    Margin="0,0,8,8"
+                    Content="{l:Tr Menu_GraphicsPresets_Competitive_Title}"
+                    ToolTip.Tip="{l:Tr Menu_GraphicsPresets_Competitive_Description}"
+                    Command="{Binding ApplyGraphicsPresetCommand}"
+                    CommandParameter="competitive-fps" />
+                <Button
+                    Margin="0,0,8,8"
+                    Content="{l:Tr Menu_GraphicsPresets_Balanced_Title}"
+                    ToolTip.Tip="{l:Tr Menu_GraphicsPresets_Balanced_Description}"
+                    Command="{Binding ApplyGraphicsPresetCommand}"
+                    CommandParameter="balanced" />
+                <Button
+                    Margin="0,0,8,8"
+                    Content="{l:Tr Menu_GraphicsPresets_Cinematic_Title}"
+                    ToolTip.Tip="{l:Tr Menu_GraphicsPresets_Cinematic_Description}"
+                    Command="{Binding ApplyGraphicsPresetCommand}"
+                    CommandParameter="cinematic" />
+                <Button
+                    Margin="0,0,8,8"
+                    Content="{l:Tr Menu_GraphicsPresets_Potato_Title}"
+                    ToolTip.Tip="{l:Tr Menu_GraphicsPresets_Potato_Description}"
+                    Command="{Binding ApplyGraphicsPresetCommand}"
+                    CommandParameter="potato" />
+            </WrapPanel>
+
+            <TextBlock
+                Margin="0,0,0,8"
+                Text="{l:Tr Menu_GraphicsPresets_Note}"
+                FontSize="12"
+                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                TextWrapping="Wrap" />
+
             <controls:ToggleOption
                 x:Name="ManagerEnabled"
                 Header="{l:Tr Menu_FastFlags_ManagerEnabled_Title}"

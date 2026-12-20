@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 using Froststrap.Clients.Contracts;
+using Froststrap.FastFlags;
 
 namespace Froststrap.Clients.Providers;
 
@@ -21,6 +22,46 @@ internal sealed class SoberSettingsSync : ISettingsSync
     public void Load() => _settings.Load(alertFailure: false);
 
     public void Save() => _settings.Save();
+
+    public void ApplyGraphicsPreset(SoberGraphicsPreset preset, IReadOnlyDictionary<string, string> normalizedFlags)
+    {
+        try
+        {
+            if (!_settings.Loaded)
+                _settings.Load(alertFailure: false);
+
+            if (!_settings.Loaded)
+            {
+                App.Logger.Warn($"Skipping Sober preset '{preset.Name}': Sober config is not available.");
+                return;
+            }
+
+            _settings.SetPreset("GraphicsOptimizationMode", preset.GraphicsOptimizationMode);
+            _settings.SetPreset("UseOpengl", preset.UseOpenGl);
+            _settings.SetPreset("EnableGamemode", preset.EnableGamemode);
+
+            var fflags = _settings.GetOrCreateFFlagsContainer();
+            fflags.Clear();
+            foreach (var pair in normalizedFlags)
+            {
+                fflags[pair.Key] = pair.Value switch
+                {
+                    "True" => true,
+                    "False" => false,
+                    _ when long.TryParse(pair.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out long l) => l,
+                    _ when double.TryParse(pair.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out double d) => d,
+                    _ => pair.Value
+                };
+            }
+
+            _settings.Save();
+            App.Logger.Info($"Applied Sober graphics preset '{preset.Name}' ({normalizedFlags.Count} flags).");
+        }
+        catch (Exception ex)
+        {
+            App.Logger.Error($"Failed to apply Sober preset '{preset.Name}': {ex}");
+        }
+    }
 
     public void SyncFastFlags(IReadOnlyDictionary<string, object> flags)
     {
