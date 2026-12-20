@@ -1,71 +1,88 @@
+<div align="center">
+
+<img src=".resources/holestrap.webp" height="180" alt="HoleStrap logo"/>
+
 # HoleStrap
 
-<p align="center">
-  <strong>A Linux-focused Roblox bootstrapper.</strong>
-  <br>
-  Performance, customization and freedom.
-</p>
+**A Linux-focused Roblox bootstrapper.**
+Performance, customization and freedom.
 
-<p align="center">
-  <a href="https://github.com/ademabatouy08-creator/holetrap/releases/latest">Download Latest Release</a>
-  ·
-  <a href="https://github.com/ademabatouy08-creator/holetrap/issues">Report a Bug</a>
-</p>
+[![License](https://img.shields.io/badge/license-MPL--2.0-c9a227?style=flat-square)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-Linux%20x86__64-6b4423?style=flat-square)](#download)
+[![.NET](https://img.shields.io/badge/.NET-11-512bd4?style=flat-square)](https://dotnet.microsoft.com/)
+[![Rust](https://img.shields.io/badge/Rust-nightly-dea584?style=flat-square)](https://www.rust-lang.org/)
+
+[**Download**](#download) · [Features](#features) · [Screenshots](#screenshots) · [Build from source](#build-from-source) · [Report a bug](https://github.com/ademabatouy08-creator/holetrap/issues)
+
+</div>
 
 ---
 
-## What is HoleStrap?
+## About
 
-HoleStrap is a cross-platform Roblox bootstrapper based on Froststrap and Fishstrap, with a strong focus on Linux users.
+HoleStrap is a cross-platform Roblox bootstrapper based on [Froststrap](https://github.com/Froststrap/Froststrap) and [Fishstrap](https://github.com/fishstrap/fishstrap), with a strong focus on Linux users.
 
-It provides customization, graphics presets, account management and tools to improve your Roblox experience.
+It gives you graphics presets, custom resolutions, FastFlag tools, account management and a look you can make your own.
 
 ## Features
 
-- Custom HoleStrap branding and themes
-- Dirty Roblox graphics theme and preset
-- Sober graphics presets
-- Potato, Balanced, Competitive FPS and Cinematic presets
-- Custom stretched resolutions through Gamescope
-- FastFlag manager and profile support
-- Fleasion local asset tools
-- Custom icons and themes
-- Discord Rich Presence
-- Account manager and region selector
+- Rebranded look with the HoleStrap logo, name and themes
+- "HoleStrap" and "Dirty Roblox" themes
+- Sober graphics presets: Competitive FPS, Balanced, Cinematic, Potato and Dirty Roblox
+- Custom stretched resolution through Gamescope (for example `1280x960`)
+- Fleasion local asset tools, FastFlag manager and profiles
+- Bootstrapper customization: custom icons and custom themes
+- Discord Rich Presence, account manager and region selector
 - Built-in updater
+
+## Screenshots
+
+<div align="center">
+
+| Quick Play | Main settings |
+|:---:|:---:|
+| ![Quick Play](.resources/quick-play.webp) | ![Main settings](.resources/main-settings.webp) |
+
+| Server selector | Discord Rich Presence |
+|:---:|:---:|
+| ![Server selector](.resources/server-selector.webp) | ![Discord Rich Presence](.resources/rpc.webp) |
+
+</div>
 
 ## Download
 
-**Get HoleStrap from the official GitHub Releases page:**
+Every file below is built from `main` and attached to the [latest release](https://github.com/ademabatouy08-creator/holetrap/releases/latest).
+All packages are for **Linux x86_64**.
 
-[Download HoleStrap for Linux](https://github.com/ademabatouy08-creator/holetrap/releases/latest)
+| Format | Best for | File |
+|---|---|---|
+| `.deb` | Debian, Ubuntu, Mint, Pop!_OS, Zorin | [HoleStrap-linux-x64.deb](https://github.com/ademabatouy08-creator/holetrap/releases/latest/download/HoleStrap-linux-x64.deb) |
+| `.rpm` | Fedora, RHEL, openSUSE | [HoleStrap-linux-x64.rpm](https://github.com/ademabatouy08-creator/holetrap/releases/latest/download/HoleStrap-linux-x64.rpm) |
+| `.pkg.tar.zst` | Arch, Manjaro, EndeavourOS | [HoleStrap-linux-x64-archlinux.pkg.tar.zst](https://github.com/ademabatouy08-creator/holetrap/releases/latest/download/HoleStrap-linux-x64-archlinux.pkg.tar.zst) |
+| `.AppImage` | Any distribution | [HoleStrap-linux-x64.AppImage](https://github.com/ademabatouy08-creator/holetrap/releases/latest/download/HoleStrap-linux-x64.AppImage) |
 
-Choose the Linux AppImage matching your system.
+### One-command install
 
-### Linux compatibility
+No AppImage, no FUSE. Pick your distribution:
 
-| Distribution | Installation method |
-|---|---|
-| Ubuntu | AppImage |
-| Debian | AppImage |
-| Linux Mint | AppImage |
-| Fedora | AppImage |
-| Arch Linux | AppImage |
-| Manjaro | AppImage |
-| EndeavourOS | AppImage |
-| openSUSE | AppImage |
-| Pop!_OS | AppImage |
-| Zorin OS | AppImage |
-| NixOS | AppImage / Nix shell |
-| Other Linux distributions | AppImage, if compatible |
+**Debian / Ubuntu / Mint**
+```bash
+curl -fL -o /tmp/holestrap.deb https://github.com/ademabatouy08-creator/holetrap/releases/latest/download/HoleStrap-linux-x64.deb && sudo apt install /tmp/holestrap.deb
+```
 
-**Architecture:** x86_64 / AMD64
+**Fedora / RHEL / openSUSE**
+```bash
+curl -fL -o /tmp/holestrap.rpm https://github.com/ademabatouy08-creator/holetrap/releases/latest/download/HoleStrap-linux-x64.rpm && sudo dnf install /tmp/holestrap.rpm
+```
 
-ARM64 and other architectures are not currently guaranteed to be supported.
+**Arch / Manjaro / EndeavourOS**
+```bash
+curl -fL -o /tmp/holestrap.pkg.tar.zst https://github.com/ademabatouy08-creator/holetrap/releases/latest/download/HoleStrap-linux-x64-archlinux.pkg.tar.zst && sudo pacman -U /tmp/holestrap.pkg.tar.zst
+```
 
-## Easy Installation (Recommended)
+The packages install `froststrap` in `/usr/bin`, with a desktop entry and icon named **HoleStrap**.
 
-Open a terminal and run:
+### AppImage and no-root install
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ademabatouy08-creator/holetrap/main/install.sh -o install.sh
@@ -73,108 +90,73 @@ chmod +x install.sh
 ./install.sh
 ```
 
-The installer automatically downloads the latest available AppImage release and installs HoleStrap for your current user.
+The script installs HoleStrap for your user only. It needs no root access.
 
-No root access is required.
+- AppImage: `~/.local/share/holestrap/holestrap.AppImage`
+- Launcher: `~/.local/bin/holestrap`
+- Menu entry: `~/.local/share/applications/holestrap.desktop`
+
+You can also install a local AppImage: `./install.sh /path/to/HoleStrap.AppImage`.
 
 ### Start HoleStrap
 
-After installation, launch it from your application menu or run:
-
-```bash
-~/.local/bin/holestrap
-```
-
-If `~/.local/bin` is in your PATH, simply run:
+Launch it from your application menu, or run:
 
 ```bash
 holestrap
 ```
 
-## Manual Installation
-
-1. Open the [latest releases page](https://github.com/ademabatouy08-creator/holetrap/releases/latest).
-2. Download the Linux AppImage.
-3. Open a terminal in your download folder.
-4. Make the file executable:
+### Uninstall
 
 ```bash
-chmod +x HoleStrap*.AppImage
+# .deb
+sudo apt remove froststrap
+# .rpm
+sudo dnf remove froststrap
+# Arch
+sudo pacman -Rns froststrap
+# AppImage install script
+rm -rf ~/.local/share/holestrap ~/.local/bin/holestrap ~/.local/share/applications/holestrap.desktop ~/.local/share/icons/hicolor/512x512/apps/holestrap.png
 ```
 
-5. Launch it:
+## Build from source
+
+HoleStrap uses .NET 11, Rust nightly and a small Rust build tool (`xtask`).
+
+With Nix (recommended):
 
 ```bash
-./HoleStrap*.AppImage
+nix develop
+cargo xtask restore
+cargo xtask publish --no-installers
 ```
 
-## NixOS Installation
+Without `--no-installers`, `xtask publish` also builds the Linux AppImage in `.build/velopack` and the packages in `.build/dist`.
 
-HoleStrap can be launched through its AppImage wrapper without requiring a FUSE mount.
+Build outputs:
 
-If you encounter missing libraries, try running it inside an appropriate Nix shell.
+- `.build/publish` - published application files
+- `.build/velopack` - Velopack packages, including the AppImage
+- `.build/dist` - `.deb`, `.rpm` and Arch `.pkg.tar.zst` packages
 
-Typical graphical dependencies include:
-
-- OpenGL
-- GTK / desktop integration libraries
-- Wayland or X11 libraries
-- Font libraries
-- D-Bus
-
-Compatibility may vary depending on your system configuration.
-
-## Uninstall
-
-HoleStrap installs files for the current user only.
-
-To remove it:
-
-```bash
-rm -rf ~/.local/share/holestrap
-rm -f ~/.local/bin/holestrap
-rm -f ~/.local/share/applications/holestrap.desktop
-rm -f ~/.local/share/icons/hicolor/512x512/apps/holestrap.png
-```
+Each push to `main` runs the **Build & Package** workflow and uploads these files as artifacts.
 
 ## Troubleshooting
 
-### AppImage does not launch
+**The app does not start.** On NixOS or minimal systems, start HoleStrap inside a Nix shell or install the common graphics and desktop libraries: OpenGL, Wayland/X11, fonts and D-Bus.
 
-Make sure the file is executable:
+**No FUSE.** Use the AppImage launcher (`install.sh`). It starts the AppImage with `--appimage-extract-and-run`, so no FUSE mount is needed.
 
-```bash
-chmod +x HoleStrap*.AppImage
-```
-
-### FUSE is missing
-
-The provided launcher uses `--appimage-extract-and-run`, which avoids requiring a FUSE mount.
-
-### Missing graphical libraries
-
-Some distributions may require additional graphics or desktop libraries.
-
-### Roblox does not launch
-
-HoleStrap is a bootstrapper and does not replace the Roblox runtime.
-
-On Linux, Roblox compatibility depends on the supported runtime environment and related tools.
+**Roblox does not launch.** HoleStrap is a bootstrapper. It does not replace the Roblox runtime, and Linux compatibility depends on the runtime and related tools.
 
 ## Contributing
 
-Contributions, bug reports and feature requests are welcome.
-
-[Open an Issue](https://github.com/ademabatouy08-creator/holetrap/issues)
+Contributions, bug reports and feature requests are welcome. [Open an issue](https://github.com/ademabatouy08-creator/holetrap/issues).
 
 ## Credits
 
-HoleStrap is based on Froststrap and Fishstrap.
-
-Original projects, contributors and upstream licenses remain credited.
+HoleStrap is based on Froststrap and Fishstrap. Original projects, contributors and upstream licenses stay credited.
 
 ## License
 
-New code revisions are licensed under the Mozilla Public License 2.0 (MPL-2.0).
-
-See [LICENSE](LICENSE) for details.
+New code revisions are licensed under the Mozilla Public License 2.0 (MPL-2.0). See [LICENSE](LICENSE) for details.
