@@ -1,0 +1,274 @@
+<!--
+SPDX-FileCopyrightText: 2026 HoleStrap
+
+SPDX-License-Identifier: MPL-2.0
+-->
+
+<UserControl
+    x:Class="Froststrap.UI.Elements.Settings.Pages.PerformancePage"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Froststrap.UI.Elements.Controls"
+    xmlns:l="using:Froststrap.UI.Localisation"
+    xmlns:vm="using:Froststrap.UI.ViewModels.Settings"
+    x:DataType="vm:PerformanceViewModel">
+
+    <ScrollViewer
+        Grid.Row="1"
+        VerticalScrollBarVisibility="Hidden"
+        IsScrollInertiaEnabled="True">
+        <StackPanel Margin="14,10">
+            <controls:SectionHeader
+                Title="{l:Tr Menu_Performance_Title}"
+                Description="{l:Tr Menu_Performance_Description}"
+                Margin="0,4,0,4" />
+
+            <controls:SectionHeader
+                Title="{l:Tr Menu_Performance_GraphicsPresets_Title}"
+                Description="{l:Tr Menu_Performance_GraphicsPresets_Description}"
+                Margin="0,8,0,4" />
+
+            <WrapPanel Orientation="Horizontal">
+                <Button
+                    Margin="0,0,8,8"
+                    Content="{l:Tr Menu_GraphicsPresets_Competitive_Title}"
+                    ToolTip.Tip="{l:Tr Menu_GraphicsPresets_Competitive_Description}"
+                    Command="{Binding ApplyGraphicsPresetCommand}"
+                    CommandParameter="competitive-fps" />
+                <Button
+                    Margin="0,0,8,8"
+                    Content="{l:Tr Menu_GraphicsPresets_Balanced_Title}"
+                    ToolTip.Tip="{l:Tr Menu_GraphicsPresets_Balanced_Description}"
+                    Command="{Binding ApplyGraphicsPresetCommand}"
+                    CommandParameter="balanced" />
+                <Button
+                    Margin="0,0,8,8"
+                    Content="{l:Tr Menu_GraphicsPresets_Cinematic_Title}"
+                    ToolTip.Tip="{l:Tr Menu_GraphicsPresets_Cinematic_Description}"
+                    Command="{Binding ApplyGraphicsPresetCommand}"
+                    CommandParameter="cinematic" />
+                <Button
+                    Margin="0,0,8,8"
+                    Content="{l:Tr Menu_GraphicsPresets_Potato_Title}"
+                    ToolTip.Tip="{l:Tr Menu_GraphicsPresets_Potato_Description}"
+                    Command="{Binding ApplyGraphicsPresetCommand}"
+                    CommandParameter="potato" />
+                <Button
+                    Margin="0,0,8,8"
+                    Content="{l:Tr Menu_GraphicsPresets_DirtyRoblox_Title}"
+                    ToolTip.Tip="{l:Tr Menu_GraphicsPresets_DirtyRoblox_Description}"
+                    Command="{Binding ApplyGraphicsPresetCommand}"
+                    CommandParameter="dirty-roblox" />
+            </WrapPanel>
+
+            <WrapPanel Orientation="Horizontal">
+                <Button
+                    Margin="0,0,8,8"
+                    Classes="accent"
+                    Content="{l:Tr Menu_Performance_MaxPerformance_Title}"
+                    ToolTip.Tip="{l:Tr Menu_Performance_MaxPerformance_Description}"
+                    Command="{Binding ApplyMaxPerformanceCommand}" />
+                <Button
+                    Margin="0,0,8,8"
+                    Content="{l:Tr Menu_Performance_Reset_Title}"
+                    ToolTip.Tip="{l:Tr Menu_Performance_Reset_Description}"
+                    Command="{Binding ResetPerformanceCommand}" />
+                <Button
+                    Margin="0,0,8,8"
+                    Content="{l:Tr Menu_Performance_OpenEditor_Title}"
+                    ToolTip.Tip="{l:Tr Menu_FastFlagEditor_Description}"
+                    Command="{Binding OpenFastFlagEditorCommand}" />
+            </WrapPanel>
+
+            <TextBlock
+                Margin="0,0,0,8"
+                Text="{l:Tr Menu_GraphicsPresets_Note}"
+                FontSize="12"
+                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                TextWrapping="Wrap" />
+
+            <TextBlock
+                Margin="0,0,0,8"
+                Text="{Binding FlagStatus}"
+                FontSize="12"
+                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                TextWrapping="Wrap" />
+
+            <controls:CardExpander
+                Header="{l:Tr Menu_Performance_CustomFlags_Title}"
+                Description="{l:Tr Menu_Performance_CustomFlags_Description}"
+                IsExpanded="True">
+                <StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="8">
+                        <TextBox
+                            Grid.Column="0"
+                            PlaceholderText="{l:Tr Menu_Performance_FlagName_Placeholder}"
+                            Text="{Binding CustomFlagName, Mode=TwoWay}" />
+                        <TextBox
+                            Grid.Column="1"
+                            PlaceholderText="{l:Tr Menu_Performance_FlagValue_Placeholder}"
+                            Text="{Binding CustomFlagValue, Mode=TwoWay}" />
+                        <controls:IconButton
+                            Grid.Column="2"
+                            Icon="Plus"
+                            Content="{l:Tr Menu_Performance_AddFlag_Title}"
+                            Command="{Binding AddCustomFlagCommand}" />
+                    </Grid>
+                    <TextBlock
+                        Text="{l:Tr Menu_Performance_CustomFlags_Information}"
+                        FontSize="12"
+                        Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </controls:CardExpander>
+
+            <controls:SectionHeader
+                Title="{l:Tr Menu_Performance_FastFlags_Title}"
+                Description="{l:Tr Menu_Performance_FastFlags_Description}"
+                Margin="0,12,0,4" />
+
+            <controls:ToggleOption
+                x:Name="ManagerEnabled"
+                Header="{l:Tr Menu_FastFlags_ManagerEnabled_Title}"
+                Description="{l:Tr Menu_FastFlags_ManagerEnabled_Description}"
+                IsChecked="{Binding UseFastFlagManager}" />
+
+            <controls:ToggleOption x:Name="Reset" Header="{l:Tr Menu_FastFlags_Reset_Title}" IsChecked="{Binding ResetConfiguration}" />
+
+            <controls:OptionControl
+                Header="{l:Tr Menu_FastFlags_Presets_MSAA_Title}"
+                Description="{l:Tr Menu_FastFlags_Presets_MSAA_Description}">
+                <ComboBox
+                    MinWidth="200"
+                    ItemsSource="{Binding MSAALevels.Keys, Mode=OneTime}"
+                    SelectedItem="{Binding SelectedMSAALevel, Mode=TwoWay}"
+                    Classes="enum" />
+            </controls:OptionControl>
+
+            <controls:ToggleOption
+                Header="{l:Tr Menu_FastFlags_Presets_PauseVoxelizer_Title}"
+                Description="{l:Tr Menu_FastFlags_Presets_PauseVoxelizer_Description}"
+                IsChecked="{Binding PauseVoxelizer}" />
+
+            <controls:ToggleOption
+                Header="{l:Tr Menu_FastFlags_Presets_GraySky_Title}"
+                Description="{l:Tr Menu_FastFlags_Presets_GraySky_Description}"
+                IsChecked="{Binding GraySky}" />
+
+            <controls:ToggleOption
+                Header="{l:Tr Menu_FastFlags_Presets_RemoveGrass_Title}"
+                Description="{l:Tr Menu_FastFlags_Presets_RemoveGrass_Description}"
+                IsChecked="{Binding RemoveGrass}" />
+
+            <controls:CardExpander
+                Header="{l:Tr Menu_FastFlags_Presets_LowPolyMeshes_Title}"
+                Description="{l:Tr Menu_FastFlags_Presets_LowPolyMeshes_Description}"
+                IsExpanded="{Binding Path=LowPolyMeshesEnabled, Mode=OneWay}"
+                Classes="NoUserExpansion">
+                <controls:CardExpander.HeaderContent>
+                    <ToggleSwitch IsChecked="{Binding LowPolyMeshesEnabled, Mode=TwoWay}" />
+                </controls:CardExpander.HeaderContent>
+                <StackPanel Spacing="8">
+                    <TextBlock
+                        Text="{l:Tr Menu_FastFlags_Presets_LowPolyMeshes_Information}"
+                        FontSize="12"
+                        Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                        TextAlignment="Center"
+                        TextWrapping="Wrap" />
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                        <TextBlock
+                            Grid.Column="0"
+                            Text="{l:Tr Common_Performance}"
+                            VerticalAlignment="Center" />
+                        <Slider
+                            Grid.Column="1"
+                            Minimum="0"
+                            Maximum="9"
+                            TickFrequency="1"
+                            IsSnapToTickEnabled="True"
+                            Value="{Binding LowPolyMeshesLevel, Mode=TwoWay}" />
+                        <TextBlock
+                            Grid.Column="2"
+                            Text="{l:Tr Common_Quality}"
+                            VerticalAlignment="Center" />
+                    </Grid>
+                </StackPanel>
+            </controls:CardExpander>
+
+            <controls:ToggleOption
+                Header="{l:Tr Menu_Performance_RemoveTextures_Title}"
+                Description="{l:Tr Menu_Performance_RemoveTextures_Description}"
+                IsChecked="{Binding RemoveAllTextures}" />
+
+            <controls:ToggleOption
+                Header="{l:Tr Menu_Performance_LowPolyModels_Title}"
+                Description="{l:Tr Menu_Performance_LowPolyModels_Description}"
+                IsChecked="{Binding LowQualityModels}" />
+
+            <controls:ToggleOption
+                Header="{l:Tr Menu_FastFlags_Presets_FixDisplayScaling_Title}"
+                Description="{l:Tr Menu_FastFlags_Presets_FixDisplayScaling_Description}"
+                IsChecked="{Binding FixDisplayScaling}" />
+
+            <controls:OptionControl
+                Header="{l:Tr Menu_FastFlags_Presets_RenderingMode_Title}"
+                Description="{l:Tr Menu_FastFlags_Presets_RenderingMode_Description}">
+                <ComboBox
+                    MinWidth="200"
+                    ItemsSource="{Binding RenderingModeOptions}"
+                    SelectedItem="{Binding SelectedRenderingModeItem, Mode=TwoWay}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Value}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </controls:OptionControl>
+
+            <controls:OptionControl
+                Header="{l:Tr Menu_FastFlags_Presets_OverrideGraphicQuality_Title}"
+                Description="{l:Tr Menu_FastFlags_Presets_OverrideGraphicQuality_Description}">
+                <ComboBox
+                    MinWidth="200"
+                    ItemsSource="{Binding QualityLevels.Keys, Mode=OneTime}"
+                    SelectedItem="{Binding SelectedQualityLevel, Mode=TwoWay}"
+                    Classes="enum" />
+            </controls:OptionControl>
+
+            <controls:OptionControl
+                Header="{l:Tr Menu_FastFlags_Presets_TextureQuality_Title}"
+                Description="{l:Tr Menu_FastFlags_Presets_TextureQuality_Description}">
+                <ComboBox
+                    Width="200"
+                    ItemsSource="{Binding TextureQualities.Keys, Mode=OneTime}"
+                    SelectedItem="{Binding SelectedTextureQuality, Mode=TwoWay}"
+                    Classes="enum" />
+            </controls:OptionControl>
+
+            <controls:SectionHeader
+                Title="{l:Tr Menu_Performance_Other_Title}"
+                Description="{l:Tr Menu_Performance_Other_Description}"
+                Margin="0,12,0,4" />
+
+            <controls:ToggleOption
+                Header="{l:Tr Menu_Deployment_DisableAnimations_Title}"
+                Description="{l:Tr Menu_Deployment_DisableAnimations_Description}"
+                IsChecked="{Binding DisableAnimations}" />
+
+            <controls:ToggleOption
+                Header="{l:Tr Menu_Bootstrapper_Experimental_BetterMatchmaking_Title}"
+                Description="{l:Tr Menu_Bootstrapper_Experimental_BetterMatchmaking_Description}"
+                IsChecked="{Binding EnableBetterMatchmaking}" />
+
+            <controls:ToggleOption
+                Header="{l:Tr Menu_Bootstrapper_CloseCrashHandler_Title}"
+                Description="{l:Tr Menu_Bootstrapper_CloseCrashHandler_Description}"
+                IsChecked="{Binding AutoCloseCrashHandler}" />
+
+            <controls:ToggleOption
+                Header="{l:Tr Menu_Bootstrapper_EnableRobloxBackgroundApp_Title}"
+                Description="{l:Tr Menu_Bootstrapper_EnableRobloxBackgroundApp_Description}"
+                IsChecked="{Binding EnableRobloxBackgroundApp}" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

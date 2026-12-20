@@ -60,6 +60,51 @@ SPDX-License-Identifier: MPL-2.0
                 IsVisible="{Binding SoberEnabled}"
                 IsChecked="{Binding SoberUseOpengl}" />
 
+            <controls:CardExpander
+                Header="{l:Tr Menu_LinuxSettings_CustomStretch_Title}"
+                Description="{l:Tr Menu_LinuxSettings_CustomStretch_Description}"
+                IsExpanded="{Binding CustomStretchEnabled, Mode=OneWay}"
+                IsVisible="{Binding SoberEnabled}"
+                Classes="NoUserExpansion">
+                <controls:CardExpander.HeaderContent>
+                    <ToggleSwitch IsChecked="{Binding CustomStretchEnabled, Mode=TwoWay}" />
+                </controls:CardExpander.HeaderContent>
+                <StackPanel Spacing="8">
+                    <TextBlock Text="{l:Tr Menu_LinuxSettings_CustomStretch_Resolution}" />
+                    <TextBox
+                        PlaceholderText="{l:Tr Menu_LinuxSettings_CustomStretch_Placeholder}"
+                        Text="{Binding CustomStretchResolution, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        IsEnabled="{Binding CustomStretchEnabled}" />
+                    <TextBlock
+                        Text="{Binding CurrentStretchInfo}"
+                        FontSize="12"
+                        FontWeight="SemiBold"
+                        TextWrapping="Wrap" />
+                    <ItemsControl ItemsSource="{Binding StretchPresets}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="vm:StretchPreset">
+                                <Button
+                                    Margin="0,0,8,8"
+                                    Content="{Binding Label}"
+                                    Command="{Binding $parent[UserControl].((vm:LinuxSettingsViewModel)DataContext).ApplyStretchPresetCommand}"
+                                    CommandParameter="{Binding Resolution}"
+                                    IsEnabled="{Binding $parent[UserControl].((vm:LinuxSettingsViewModel)DataContext).CustomStretchEnabled}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock
+                        Text="{l:Tr Menu_LinuxSettings_CustomStretch_Note}"
+                        FontSize="12"
+                        Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </controls:CardExpander>
+
             <controls:SectionHeader
                 Title="{l:Tr Common_Studio}"
                 IsVisible="{x:Static gv:GlobalViewModel.IsLinux}" />

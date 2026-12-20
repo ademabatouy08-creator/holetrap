@@ -1,0 +1,70 @@
+name: Linux AppImage Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { submodules: true }
+
+      - name: Install .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "11.0.x"
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@nightly
+        with:
+          targets: x86_64-unknown-linux-gnu
+          components: rust-src
+
+      - name: Cache Rust build output
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: linux-x64
+          workspaces: |
+            backend -> target
+            backend/velopack -> target
+            build -> target
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-linux-x64-${{ hashFiles('**/*.csproj', '**/*.props', '**/*.targets') }}
+          restore-keys: nuget-linux-x64-
+
+      - name: Clean
+        run: cargo xtask clean
+
+      - name: Build vpk
+        run: |
+          cargo xtask vpk
+          echo "${{ github.workspace }}/.build/vpk/bin" >> "$GITHUB_PATH"
+
+      - name: Publish
+        run: cargo xtask --configuration release publish
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          appimage="$(find .build/velopack -maxdepth 1 -type f -name '*.AppImage' | head -n 1)"
+          if [ -z "$appimage" ]; then
+            echo "No AppImage was built." >&2
+            ls -la .build/velopack >&2 || true
+            exit 1
+          fi
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || \
+            gh release create "$GITHUB_REF_NAME" --title "HoleStrap $GITHUB_REF_NAME" \
+              --notes "HoleStrap $GITHUB_REF_NAME"
+          gh release upload "$GITHUB_REF_NAME" "$appimage" install.sh --clobber

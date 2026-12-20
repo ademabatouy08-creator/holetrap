@@ -244,7 +244,7 @@ SPDX-License-Identifier: MPL-2.0
 
             <controls:CardExpander
                 Header="Window Manipulation"
-                Description="Allow Froststrap to customize the Roblox window (title, icon, etc.)."
+                Description="Allow HoleStrap to customize the Roblox window (title, icon, etc.)."
                 IsExpanded="{Binding WindowManipulationEnabled, Mode=OneWay}"
                 IsVisible="{x:Static gv:GlobalViewModel.IsWindows}"
                 Classes="NoUserExpansion">

@@ -28,7 +28,7 @@ namespace Froststrap.UI.ViewModels.Settings
         Task OpenFastFlagEditorAsync();
     }
 
-    internal sealed class FastFlagsViewModel(
+    internal class FastFlagsViewModel(
         IFastFlagsService flagsService,
         ISettingsService settingsService,
         IDialogService dialogService) : NotifyPropertyChangedViewModel

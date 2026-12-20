@@ -1,158 +1,129 @@
 <h1 align="center">
-    Froststrap
+    HoleStrap
 </h1>
 
 <p align="center">
-    Froststrap is a cross-platform Roblox bootstrapper derived from <a href="https://github.com/fishstrap/fishstrap.git"><strong>Fishstrap</strong></a>.
+    HoleStrap is a cross-platform Roblox bootstrapper, focused on Linux, performance and customization.
+    It is a fork of <a href="https://github.com/Froststrap/Froststrap"><strong>Froststrap</strong></a>,
+    which is derived from <a href="https://github.com/fishstrap/fishstrap"><strong>Fishstrap</strong></a>.
 </p>
 
 <p align="center">
-    Official website: <a href="https://froststrap.xyz"><strong>froststrap.xyz</strong></a>
+    <img src="./.resources/holestrap.webp" height="200" alt="HoleStrap logo"/>
 </p>
 
 <p align="center">
-    <img src="./.resources/froststrap.webp" height="200" alt="Froststrap logo"/>
+    <a href="https://github.com/Abeg-Ashford/HoleStrap"><strong>Abeg-Ashford/HoleStrap</strong></a>
 </p>
 
-<p align="center">
-    If you'd like to support our project, consider giving this repository a star!
-</p>
+## Features
 
-<div align="center">
+- Rebranded look with the HoleStrap logo and name.
+- Built-in "HoleStrap" theme (logo browns + gold accent).
+- Built-in "Dirty Roblox" theme.
+- "Dirty Roblox" graphics preset (extended Potato mode).
+- Sober graphics presets: Competitive FPS, Balanced, Cinematic, Potato and Dirty Roblox.
+- Custom Stretch: launch Roblox through gamescope with a custom stretched resolution (for example 1280x960).
+- Fleasion local asset tools, FastFlag manager and profiles.
+- Bootstrapper customization: custom icons and custom themes.
+- Discord Rich Presence, account manager, region selector and more.
+- Built-in updater on Windows, macOS and Linux.
 
-[![License][badge-repo-license]][repo-license]
-[![Downloads (Total)][badge-repo-downloads-total]][repo-releases]
-[![Downloads (Latest)][badge-repo-downloads]][repo-releases]
-[![Version][badge-repo-latest]][repo-latest]
-[![Stars][badge-repo-stars]][repo-stargazer]
-[![Discord][badge-discord]][discord-invite]
+## Install on Linux
 
-</div>
+The fastest way is the install script. It downloads the latest AppImage release
+and adds HoleStrap to your application menu.
 
-## Download
+```bash
+chmod +x install.sh
+./install.sh
+```
 
-> [!NOTE]
-> There's no `.exe` installer for Windows. Download the `.msi` instead.
+You can also install a local AppImage file:
 
-Choose an installation method for your operating system:
+```bash
+./install.sh /path/to/HoleStrap.AppImage
+```
 
-| System | Download |
-| :- | :- |
-| Windows | [**Installer (.msi)**][download-windows], or run `winget install Froststrap.Froststrap` |
-| macOS (Apple Silicon) | [**Installer (.pkg)**][download-macos-arm64] |
-| macOS (Intel) | [**Installer (.pkg)**][download-macos-x64] |
-| Debian, Ubuntu, Linux Mint, Pop!_OS | [**.deb**][download-linux-deb] |
-| Fedora, RHEL, Nobara, Bazzite, Rocky, openSUSE | [**.rpm**][download-linux-rpm] |
-| Arch, Omarchy, CachyOS, EndeavourOS | [**AUR**][download-linux-aur]: `yay -S froststrap-bin` |
-| Universal Linux | [**.AppImage**][download-linux-appimage] |
-| Nix | `nix run github:Froststrap/Froststrap` |
+The script installs HoleStrap for the current user only:
 
-All release files are also listed under **Assets** on the [latest release][repo-latest] page.
+- AppImage: `~/.local/share/holestrap/holestrap.AppImage`
+- Launcher: `~/.local/bin/holestrap`
+- Menu entry: `~/.local/share/applications/holestrap.desktop`
+- Icon: `~/.local/share/icons/hicolor/512x512/apps/holestrap.png`
 
-> [!CAUTION]
-> Download Froststrap binaries and executables **only** from the official repository, [Froststrap/Froststrap](https://github.com/Froststrap/Froststrap.git), or our official website, [froststrap.xyz](https://froststrap.xyz). Other download sources are **not affiliated** with the project and may pose a security risk.
->
-> **froststrap.xyz** is our **only** website. Any other domain using the Froststrap name is **not ours**.
+Make sure `~/.local/bin` is in your `PATH` to start HoleStrap from a terminal:
 
-## Platform Support
+```bash
+holestrap
+```
 
-| System | Notes |
-| :- | :- |
-| Windows | Windows 10 LTSC or Windows 11 and later |
-| macOS aarch64 >= 26.0 | `aarch64` is also known as `arm64`. Requires macOS 26 (Tahoe) or later |
-| NixOS (Linux) | Binaries run through our wrapper; as long as you use it, everything works correctly |
+### Uninstall
 
-Other platforms which tie into these supported systems e.g. NixOS with is being Linux- They will have support too
-just we don't have the proper time to test all operating systems with their provided core utils, and libraries
-to make sure stuff works.
+```bash
+rm -rf ~/.local/share/holestrap
+rm -f ~/.local/bin/holestrap
+rm -f ~/.local/share/applications/holestrap.desktop
+rm -f ~/.local/share/icons/hicolor/512x512/apps/holestrap.png
+```
 
-We are happy on attempting to fix issues that are happening on systems not listed on here.
+### Notes for NixOS
 
-## Key Improvements Over Fishstrap
+If FUSE is not available, the launcher already runs the AppImage with
+`--appimage-extract-and-run`, so no FUSE mount is needed.
 
-### Integrations
-- Automatically rejoin servers after being disconnected due to inactivity
-- Disable Roblox's built-in screenshot and video recording system
-- Show which Froststrap page or dialog you're on with Froststrap's own Discord RPC
-- Replace "Playing Roblox" with the current game's name using Custom Status Display
-- Track both total and session playtime with the playtime counter
-- Show your Roblox Studio activity on Discord with the built-in Studio RPC
-    * Change the Studio RPC thumbnail based on the currently open script
-    * Display the script's type, name, and line count
+HoleStrap needs common graphics and desktop libraries (OpenGL, Wayland/X11,
+fonts, dbus). Install them in your system or run HoleStrap inside a Nix shell.
 
-### Mods
-- Download multiple mods at once using the multi-mod system
-- Choose whether to apply a mod to Roblox Player or Roblox Studio
-- Download community-made mods directly in the app
-- Generate mods using hexadecimal color codes to customize the cursor, Shift Lock, or Emote Wheel
-- Customize the cursor, Shift Lock, death sound, and game font by selecting files
-- Switch between cursors more quickly using custom cursor sets
+## Manual install
 
-### FastFlag Enhancements
-- Receive automatic notifications when applying FastFlags that are not on the Roblox FastFlag allowlist
-- Create and use FastFlag profiles
-- Change all allowlisted Roblox FastFlags through the FastFlag settings
-- Click **Clean List** to remove flags that are not on the Roblox FastFlag allowlist
+1. Download the latest `froststrap-linux-x86_64.AppImage` from the
+   [Releases](https://github.com/Abeg-Ashford/HoleStrap/releases) page.
+2. Make it executable: `chmod +x froststrap-linux-x86_64.AppImage`
+3. Run it: `./froststrap-linux-x86_64.AppImage`
 
-### UI & Appearance
-- Fully customize the bootstrapper launcher
-- Change the application font to one you prefer
-- Use image or gradient background themes
-- Choose from built-in application themes
-- Change the window backdrop to Aero, Acrylic, or Mica
+## Build from source
 
-### Settings
-- Switch between Roblox update channels easily
-- Block Roblox updates entirely
-- Replace Roblox's changing `version-xxxxx` folders with a fixed folder
-- View all currently available Roblox channels
+HoleStrap uses .NET 11, Rust (nightly) and a small Rust build tool (`xtask`).
 
-### Extra Features
-- Import settings from other bootstrappers, such as Fishstrap and Corestrap
-- Create game shortcuts to join games more quickly
-- Use the region selector to join servers in your region more easily
-- Join servers in your selected region through the system tray while playing
-- Manage accounts using the built-in account manager
+With Nix (recommended):
 
-More features are planned! You can suggest new ones by opening a GitHub issue.
+```bash
+nix develop
+cargo xtask restore
+cargo xtask publish --no-installers
+```
 
----
+`--no-installers` produces a runnable build in `.build/publish`.
+Without that flag, `xtask publish` also builds installers and the Linux AppImage
+in `.build/velopack` using Velopack.
 
-## Licensing
+Build outputs:
 
-All new code revisions are licensed under the [Mozilla Public License 2.0 (MPL-2.0)](https://opensource.org/license/MPL-2.0).
+- `.build/publish` - published application files
+- `.build/velopack` - Velopack packages, including the Linux AppImage
+- `.build/dist` - `.deb`, `.rpm` and `.tar.zst` packages
 
-## Stargazing
+## Release a new version
 
-Consider starring the repository to support Froststrap's development.
+1. Update `<AppVersion>` in `Froststrap/Froststrap.csproj`.
+2. Commit the change on `main`.
+3. Push a tag that matches the version, for example `v2.0.12`:
 
-<a href="https://www.star-history.com/?repos=Froststrap%2FFroststrap&type=date&legend=top-left">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=Froststrap/Froststrap&type=date&theme=dark&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=Froststrap/Froststrap&type=date&legend=top-left" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=Froststrap/Froststrap&type=date&legend=top-left" />
- </picture>
-</a>
+```bash
+git tag v2.0.12
+git push origin v2.0.12
+```
 
-<!-- Badge defs -->
-[badge-repo-license]: https://img.shields.io/github/license/Froststrap/Froststrap?style=for-the-badge&color=37add9
-[badge-repo-downloads]: https://img.shields.io/github/downloads/Froststrap/Froststrap/latest/total?style=for-the-badge&color=37add9
-[badge-repo-downloads-total]: https://img.shields.io/github/downloads/Froststrap/Froststrap/total?style=for-the-badge&color=37add9
-[badge-repo-latest]: https://img.shields.io/github/v/release/Froststrap/Froststrap?style=for-the-badge&color=37add9
-[badge-repo-stars]: https://img.shields.io/github/stars/Froststrap/Froststrap?style=for-the-badge&color=37add9
-[badge-discord]: https://img.shields.io/discord/1364660238963179520?style=for-the-badge&label=discord&color=5865f2
+The GitHub Actions workflow builds the Linux AppImage and creates a GitHub
+Release with the AppImage and `install.sh` attached.
 
-[repo-license]: https://github.com/Froststrap/Froststrap/blob/main/LICENSE
-[repo-actions]: https://github.com/Froststrap/Froststrap/actions
-[repo-releases]: https://github.com/Froststrap/Froststrap/releases
-[repo-latest]: https://github.com/Froststrap/Froststrap/releases/latest
-[download-windows]: https://github.com/Froststrap/Froststrap/releases/latest/download/froststrap-windows-x86_64.msi
-[download-macos-arm64]: https://github.com/Froststrap/Froststrap/releases/latest/download/froststrap-macos-aarch64-Setup.pkg
-[download-macos-x64]: https://github.com/Froststrap/Froststrap/releases/latest/download/froststrap-macos-x86_64-Setup.pkg
-[download-linux-aur]: https://aur.archlinux.org/packages/froststrap-bin
-[download-linux-appimage]: https://github.com/Froststrap/Froststrap/releases/latest/download/froststrap-linux-x86_64.AppImage
-[download-linux-deb]: https://github.com/Froststrap/Froststrap/releases/latest/download/froststrap-linux-x86_64.deb
-[download-linux-rpm]: https://github.com/Froststrap/Froststrap/releases/latest/download/froststrap-linux-x86_64.rpm
-[repo-stargazer]: https://github.com/Froststrap/Froststrap/stargazers
+## Credits
 
-[discord-invite]: https://discord.gg/KdR9vpRcUN
+HoleStrap is based on Froststrap and Fishstrap. Credits and upstream licenses
+stay intact.
+
+## License
+
+All new code revisions are licensed under the
+[Mozilla Public License 2.0 (MPL-2.0)](https://opensource.org/license/mpl-2.0).

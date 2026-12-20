@@ -27,7 +27,9 @@ internal sealed class SoberLauncher(IClientLayout layout, FlatpakProcessService 
     {
         ApplyLaunchSettings();
 
+        KillPreviousGamescope();
         processes.KillApp();
+        await Task.Delay(400, cancellationToken);
 
         string commandLine = request.CommandLine ?? string.Empty;
 
@@ -40,7 +42,16 @@ internal sealed class SoberLauncher(IClientLayout layout, FlatpakProcessService 
 
         var launchTime = DateTime.UtcNow;
 
-        int pid = await TryLaunchAsServiceAsync(commandLine, launchTime, cancellationToken) ?? LaunchDirectly(commandLine);
+        int pid;
+        if (BuildStretchLaunch(commandLine, processes.FlatpakId) is { } stretch)
+        {
+            App.Logger.Info($"Launching Sober with custom stretch ({App.Settings.Prop.CustomStretchResolution}) via gamescope");
+            pid = Launch(stretch.FileName, stretch.Arguments);
+        }
+        else
+        {
+            pid = await TryLaunchAsServiceAsync(commandLine, launchTime, cancellationToken) ?? LaunchDirectly(commandLine);
+        }
 
         App.Logger.Info($"Sober launched with PID {pid}");
 
@@ -55,16 +66,129 @@ internal sealed class SoberLauncher(IClientLayout layout, FlatpakProcessService 
     }
 
     private int LaunchDirectly(string commandLine)
+        => Launch("flatpak", $"run {processes.FlatpakId} {commandLine}");
+
+    /// <summary>
+    /// Stops a gamescope instance that HoleStrap started for Sober before, so a new
+    /// stretch resolution is not hidden behind the old fullscreen window.
+    /// </summary>
+    private static void KillPreviousGamescope()
+    {
+        if (!OperatingSystem.IsLinux())
+            return;
+
+        try
+        {
+            foreach (string directory in Directory.EnumerateDirectories("/proc"))
+            {
+                if (!int.TryParse(Path.GetFileName(directory), out int pid) || pid == Environment.ProcessId)
+                    continue;
+
+                string cmdline;
+                try
+                {
+                    cmdline = File.ReadAllText(Path.Combine(directory, "cmdline")).Replace('\0', ' ');
+                }
+                catch
+                {
+                    continue;
+                }
+
+                if (!cmdline.Contains("gamescope", StringComparison.OrdinalIgnoreCase)
+                    || !cmdline.Contains("org.vinegarhq.Sober", StringComparison.Ordinal))
+                    continue;
+
+                try
+                {
+                    using Process process = Process.GetProcessById(pid);
+                    process.Kill();
+                    App.Logger.Info($"Stopped previous gamescope instance (PID {pid}).");
+                }
+                catch
+                {
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            App.Logger.Warn($"Could not stop previous gamescope instance: {ex.Message}");
+        }
+    }
+
+    private static int Launch(string fileName, string arguments)
     {
         var startInfo = new ProcessStartInfo
         {
-            FileName = "flatpak",
-            Arguments = $"run {processes.FlatpakId} {commandLine}",
+            FileName = fileName,
+            Arguments = arguments,
             UseShellExecute = false,
         };
 
         using var process = Process.Start(startInfo)!;
         return process.Id;
+    }
+
+    /// <summary>
+    /// Builds a gamescope command that renders the game at the custom resolution and stretches
+    /// it to the full screen. Returns null when the option is off, the resolution is invalid
+    /// or gamescope is not installed.
+    /// </summary>
+    private static (string FileName, string Arguments)? BuildStretchLaunch(string commandLine, string flatpakId)
+    {
+        if (!App.Settings.Prop.CustomStretchEnabled)
+            return null;
+
+        string resolution = App.Settings.Prop.CustomStretchResolution;
+        if (!TryParseResolution(resolution, out int width, out int height))
+        {
+            App.Logger.Warn($"Custom stretch is on but '{resolution}' is not a valid resolution (for example 1280x960). Launching Sober without stretch.");
+            return null;
+        }
+
+        if (ResolveGamescope() is not { } gamescope)
+        {
+            App.Logger.Warn("Custom stretch is on but gamescope was not found. Launching Sober without stretch.");
+            return null;
+        }
+
+        string arguments = $"--expose-wayland -w {width} -h {height} -S stretch -f -- flatpak run {flatpakId} {commandLine}";
+        return (gamescope, arguments);
+    }
+
+    private static string? ResolveGamescope()
+    {
+        if (ResolveOnPath("gamescope") is { } onPath)
+            return onPath;
+
+        string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        string[] candidates =
+        [
+            "/run/current-system/sw/bin/gamescope",
+            "/usr/bin/gamescope",
+            "/usr/local/bin/gamescope",
+            Path.Combine(home, ".nix-profile/bin/gamescope"),
+            Path.Combine(home, ".local/bin/gamescope")
+        ];
+
+        return candidates.FirstOrDefault(File.Exists);
+    }
+
+    private static bool TryParseResolution(string? text, out int width, out int height)
+    {
+        width = 0;
+        height = 0;
+
+        if (string.IsNullOrWhiteSpace(text))
+            return false;
+
+        string[] parts = text.ToLowerInvariant().Replace('×', 'x').Split('x');
+        if (parts.Length != 2)
+            return false;
+
+        if (!int.TryParse(parts[0].Trim(), out width) || !int.TryParse(parts[1].Trim(), out height))
+            return false;
+
+        return width is >= 160 and <= 7680 && height is >= 160 and <= 7680;
     }
 
     private async Task<int?> TryLaunchAsServiceAsync(string commandLine, DateTime launchTime, CancellationToken cancellationToken)

@@ -160,7 +160,7 @@ internal sealed partial class MainWindow : Base.AvaloniaWindow, ILanguageAware, 
     private static List<string> GetPrewarmPages()
     {
         // the mod generator isn't prewarmed: its glyph previews cost ~30MB and are only built while it's on screen anyway
-        List<string> pages = ["integrations", "appearance", "fastflags", "mods", "shortcuts"];
+        List<string> pages = ["integrations", "appearance", "fastflags", "performance", "mods", "shortcuts"];
 
         if (UI.ViewModels.GlobalViewModel.HasClientSettingsPage)
             pages.Add("linuxsettings");
@@ -368,6 +368,7 @@ internal sealed partial class MainWindow : Base.AvaloniaWindow, ILanguageAware, 
             "linuxsettings" => () => _viewModel?.NavigateToLinuxSettingsCommand.Execute(null),
             "mods" => () => _viewModel?.NavigateToPresetModsCommand.Execute(null),
             "fastflags" => () => _viewModel?.NavigateToFastFlagsCommand.Execute(null),
+            "performance" => () => _viewModel?.NavigateToPerformanceCommand.Execute(null),
             "appearance" => () => _viewModel?.NavigateToAppearanceCommand.Execute(null),
             "globalsettings" => () => _viewModel?.NavigateToGlobalSettingsCommand.Execute(null),
             "shortcuts" => () => _viewModel?.NavigateToShortcutsCommand.Execute(null),
@@ -385,6 +386,7 @@ internal sealed partial class MainWindow : Base.AvaloniaWindow, ILanguageAware, 
         ["linuxsettings"] = (() => Strings.Menu_LinuxSettings_Title, LucideIconNames.Settings),
         ["mods"] = (() => Strings.Menu_PresetMods_Title, LucideIconNames.BookOpen),
         ["fastflags"] = (() => Strings.Menu_FastFlags_Title, LucideIconNames.Flag),
+        ["performance"] = (() => Strings.Menu_Performance_Title, LucideIconNames.Zap),
         ["appearance"] = (() => Strings.Menu_Appearance_Title, LucideIconNames.Palette),
         ["globalsettings"] = (() => Strings.Menu_GlobalSettings_Title, LucideIconNames.PenLine),
         ["shortcuts"] = (() => Strings.Common_Shortcuts, LucideIconNames.Link2),
@@ -561,6 +563,7 @@ internal sealed partial class MainWindow : Base.AvaloniaWindow, ILanguageAware, 
         BootstrapperViewModel => new BootstrapperPage(),
         LinuxSettingsViewModel => new LinuxSettingsPage(),
         ModsPresetsViewModel => new ModsPresetsPage(),
+        PerformanceViewModel => new PerformancePage(),
         FastFlagsViewModel => new FastFlagsPage(),
         AppearanceViewModel => new AppearancePage(),
         GlobalSettingsViewModel => new GlobalSettingsPage(),
@@ -776,6 +779,7 @@ internal sealed partial class MainWindow : Base.AvaloniaWindow, ILanguageAware, 
             "mods",
             "appearance",
             "fastflags",
+            "performance",
             "globalsettings",
             "shortcuts"
         };
@@ -814,6 +818,7 @@ internal sealed partial class MainWindow : Base.AvaloniaWindow, ILanguageAware, 
                         "linuxsettings" => new LinuxSettingsViewModel(),
                         "mods" => new ModsPresetsViewModel(),
                         "fastflags" => new FastFlagsViewModel(),
+                        "performance" => new PerformanceViewModel(new FastFlagsDialogService(_viewModel)),
                         "appearance" => new AppearanceViewModel(),
                         "globalsettings" => new GlobalSettingsViewModel(),
                         "shortcuts" => new ShortcutsViewModel(),

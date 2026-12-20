@@ -66,7 +66,8 @@ namespace Froststrap.Localisation
                 if (!PlaceholdersCompatible(english, value))
                     continue;
 
-                accepted[key] = value;
+                // Upstream Crowdin translations still use the old brand name; keep HoleStrap rebranding.
+                accepted[key] = value.Replace("Froststrap", "HoleStrap", StringComparison.Ordinal);
             }
 
             Volatile.Write(ref _remote, accepted);

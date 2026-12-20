@@ -21,3 +21,12 @@ Releases/
 publish/
 !build/src/action/publish/
 Publish.bat
+
+# Local files (not part of HoleStrap)
+cstrike/
+valve/
+platform/
+cstrike_new.exe
+*.dll
+launcher.log
+holestrap-launch.sh

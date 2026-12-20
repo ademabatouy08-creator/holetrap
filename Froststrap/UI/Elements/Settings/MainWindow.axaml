@@ -68,6 +68,17 @@ SPDX-License-Identifier: MPL-2.0
                         Background="Transparent"
                         BorderThickness="0"
                         IconSize="14" />
+                    <Image
+                        Source="avares://Froststrap/Resources/Froststrap.png"
+                        Width="22"
+                        Height="22"
+                        VerticalAlignment="Center" />
+                    <TextBlock
+                        Text="HoleStrap"
+                        FontWeight="Bold"
+                        FontSize="13"
+                        VerticalAlignment="Center"
+                        Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
                     <StackPanel
                         Classes="pageTitle"
                         Classes.paneClosed="{Binding !#NavView.IsPaneOpen}"
@@ -197,6 +208,12 @@ SPDX-License-Identifier: MPL-2.0
                 <ui:FANavigationViewItem Margin="0,8,0,0" Content="{l:Tr Menu_FastFlags_Title}" Tag="fastflags">
                     <ui:FANavigationViewItem.Icon>
                         <ic:Lucide Icon="Flag" />
+                    </ui:FANavigationViewItem.Icon>
+                </ui:FANavigationViewItem>
+
+                <ui:FANavigationViewItem Content="{l:Tr Menu_Performance_Title}" Tag="performance">
+                    <ui:FANavigationViewItem.Icon>
+                        <ic:Lucide Icon="Zap" />
                     </ui:FANavigationViewItem.Icon>
                 </ui:FANavigationViewItem>
 

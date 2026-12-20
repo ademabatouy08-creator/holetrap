@@ -64,6 +64,35 @@ SPDX-License-Identifier: MPL-2.0
             </controls:Card>
 
             <controls:SectionHeader
+                Title="{l:Tr Menu_Fleasion_CustomFlags_Title}"
+                Description="{l:Tr Menu_Fleasion_CustomFlags_Description}" />
+
+            <controls:Card Padding="16,12">
+                <StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="8">
+                        <TextBox
+                            Grid.Column="0"
+                            PlaceholderText="{l:Tr Menu_Fleasion_CustomFlagName_Placeholder}"
+                            Text="{Binding CustomFlagName, Mode=TwoWay}" />
+                        <TextBox
+                            Grid.Column="1"
+                            PlaceholderText="{l:Tr Menu_Fleasion_CustomFlagValue_Placeholder}"
+                            Text="{Binding CustomFlagValue, Mode=TwoWay}" />
+                        <controls:IconButton
+                            Grid.Column="2"
+                            Icon="Plus"
+                            Content="{l:Tr Menu_Fleasion_AddCustomFlag}"
+                            Command="{Binding AddCustomFlagCommand}" />
+                    </Grid>
+                    <TextBlock
+                        Text="{l:Tr Menu_Fleasion_CustomFlags_Information}"
+                        FontSize="12"
+                        Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </controls:Card>
+
+            <controls:SectionHeader
                 Title="{l:Tr Menu_Fleasion_Rules_Title}"
                 Description="{l:Tr Menu_Fleasion_Rules_Description}" />
 

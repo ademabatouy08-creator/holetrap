@@ -14,6 +14,12 @@ namespace Froststrap.Enums
         Custom,
 
         [EnumName(FromTranslation = "Enums.Theme.Image")]
-        Image
+        Image,
+
+        [EnumName(FromTranslation = "Enums.Theme.Dirty")]
+        Dirty,
+
+        [EnumName(FromTranslation = "Enums.Theme.HoleStrap")]
+        HoleStrap
     }
 }

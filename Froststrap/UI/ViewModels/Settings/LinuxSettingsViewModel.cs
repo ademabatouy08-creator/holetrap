@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: MPL-2.0
 
+using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
 using CommunityToolkit.Mvvm.Input;
 using System.Collections.ObjectModel;
 using System.Windows.Input;
@@ -10,8 +12,13 @@ using Froststrap.Clients.Contracts;
 
 namespace Froststrap.UI.ViewModels.Settings;
 
+internal sealed record StretchPreset(string Label, string Resolution);
+
 internal sealed class LinuxSettingsViewModel : NotifyPropertyChangedViewModel
 {
+    private int _screenWidth = 1920;
+    private int _screenHeight = 1080;
+
     private static ISettingsSync? Settings => App.Clients.Player.SettingsSync;
 
     public static bool SoberEnabled => Settings?.Loaded == true;
@@ -30,6 +37,8 @@ internal sealed class LinuxSettingsViewModel : NotifyPropertyChangedViewModel
         });
 
         OpenWineCfgCommand = new RelayCommand(OpenWineCfg);
+        ApplyStretchPresetCommand = new RelayCommand<string>(ApplyStretchPreset);
+        FillStretchPresets(StretchPresets);
 
         OnPropertyChanged(nameof(IsWineAvailable));
     }
@@ -68,6 +77,130 @@ internal sealed class LinuxSettingsViewModel : NotifyPropertyChangedViewModel
     {
         get => Settings?.GetPreset("UseOpengl") == "true";
         set => Settings?.SetPreset("UseOpengl", value);
+    }
+
+    public bool CustomStretchEnabled
+    {
+        get => App.Settings.Prop.CustomStretchEnabled;
+        set
+        {
+            App.Settings.Prop.CustomStretchEnabled = value;
+            App.Settings.Save();
+            OnPropertyChanged();
+        }
+    }
+
+    public string CustomStretchResolution
+    {
+        get => App.Settings.Prop.CustomStretchResolution;
+        set
+        {
+            App.Settings.Prop.CustomStretchResolution = value ?? string.Empty;
+            App.Settings.Save();
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(CurrentStretchInfo));
+        }
+    }
+
+    public ObservableCollection<StretchPreset> StretchPresets { get; } = [];
+
+    public IRelayCommand<string> ApplyStretchPresetCommand { get; }
+
+    public string CurrentStretchInfo
+    {
+        get
+        {
+            if (!TryParseResolution(CustomStretchResolution, out int width, out int height))
+                return Strings.Menu_LinuxSettings_CustomStretch_Invalid;
+
+            int divisor = Gcd(width, height);
+            string aspect = $"{width / divisor}:{height / divisor}";
+            double screenAspect = _screenHeight > 0 ? (double)_screenWidth / _screenHeight : 16.0 / 9.0;
+            double stretch = screenAspect / ((double)width / height);
+            string value = string.Format(
+                CultureInfo.CurrentCulture,
+                Strings.Menu_LinuxSettings_CustomStretch_Aspect,
+                aspect,
+                stretch.ToString("0.00", CultureInfo.CurrentCulture));
+            if (Math.Abs(stretch - 1.0) < 0.03)
+                value += "  ⚠ " + Strings.Menu_LinuxSettings_CustomStretch_NoStretch;
+            return value;
+        }
+    }
+
+    private void ApplyStretchPreset(string? resolution)
+    {
+        if (!string.IsNullOrWhiteSpace(resolution))
+            CustomStretchResolution = resolution;
+    }
+
+    private void FillStretchPresets(ObservableCollection<StretchPreset> presets)
+    {
+        if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            var screen = desktop.MainWindow?.Screens.Primary ?? desktop.MainWindow?.Screens.All.FirstOrDefault();
+            if (screen is not null && screen.Bounds.Width > 0 && screen.Bounds.Height > 0)
+            {
+                _screenWidth = screen.Bounds.Width;
+                _screenHeight = screen.Bounds.Height;
+            }
+        }
+
+        int screenHeight = _screenHeight;
+        var seenValues = new HashSet<string>(StringComparer.Ordinal);
+        var seenAspects = new HashSet<string>(StringComparer.Ordinal);
+
+        void Add(string label, int width, int height)
+        {
+            if (width < 320 || height < 240 || width > 7680 || height > 4320)
+                return;
+            width -= width % 2;
+            height -= height % 2;
+            string value = $"{width}x{height}";
+            if (!seenValues.Add(value))
+                return;
+            int d = Gcd(width, height);
+            string aspect = $"{width / d}:{height / d}";
+            // One preset per aspect ratio, so each one gives a visibly different stretch.
+            if (!seenAspects.Add(aspect))
+                return;
+            presets.Add(new StretchPreset($"{value} · {label}", value));
+        }
+
+        // One preset per aspect ratio, so each one gives a visibly different stretch.
+        Add("4:3", screenHeight * 4 / 3, screenHeight);
+        Add("5:4", screenHeight * 5 / 4, screenHeight);
+        Add("16:10", screenHeight * 16 / 10, screenHeight);
+        Add("3:2", screenHeight * 3 / 2, screenHeight);
+        Add("1:1", screenHeight, screenHeight);
+        Add("4:3", 1280, 960);
+        Add("5:4", 1280, 1024);
+        Add("1:1", 1080, 1080);
+    }
+
+    private static bool TryParseResolution(string? text, out int width, out int height)
+    {
+        width = 0;
+        height = 0;
+
+        if (string.IsNullOrWhiteSpace(text))
+            return false;
+
+        string[] parts = text.ToLowerInvariant().Replace('×', 'x').Split('x');
+        if (parts.Length != 2)
+            return false;
+
+        if (!int.TryParse(parts[0].Trim(), out width) || !int.TryParse(parts[1].Trim(), out height))
+            return false;
+
+        return width is >= 160 and <= 7680 && height is >= 160 and <= 7680;
+    }
+
+    private static int Gcd(int a, int b)
+    {
+        while (b != 0)
+            (a, b) = (b, a % b);
+        return a == 0 ? 1 : a;
     }
 
     public ICommand OpenWineCfgCommand { get; }

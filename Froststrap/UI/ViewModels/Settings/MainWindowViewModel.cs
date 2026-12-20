@@ -43,6 +43,7 @@ internal sealed class MainWindowViewModel : ObservableObject, ILanguageAware
         ["linuxsettings"] = LucideIconNames.Settings,
         ["mods"] = LucideIconNames.BookOpen,
         ["fastflags"] = LucideIconNames.Flag,
+        ["performance"] = LucideIconNames.Zap,
         ["appearance"] = LucideIconNames.Palette,
         ["globalsettings"] = LucideIconNames.PenLine,
         ["shortcuts"] = LucideIconNames.Link2,
@@ -143,6 +144,7 @@ internal sealed class MainWindowViewModel : ObservableObject, ILanguageAware
     public IRelayCommand NavigateToLinuxSettingsCommand { get; }
     public IRelayCommand NavigateToMyModsCommand { get; }
     public IRelayCommand NavigateToFastFlagsCommand { get; }
+    public IRelayCommand NavigateToPerformanceCommand { get; }
     public IRelayCommand NavigateToFastFlagEditorCommand { get; }
     public IRelayCommand NavigateToAppearanceCommand { get; }
     public IRelayCommand NavigateToGlobalSettingsCommand { get; }
@@ -188,6 +190,7 @@ internal sealed class MainWindowViewModel : ObservableObject, ILanguageAware
             ["linuxsettings"] = () => new LinuxSettingsViewModel(),
             ["mods"] = () => new ModsPresetsViewModel(),
             ["fastflags"] = () => new FastFlagsViewModel(new DefaultFastFlagsService(), new DefaultSettingsService(), new FastFlagsDialogService(this)),
+            ["performance"] = () => new PerformanceViewModel(new FastFlagsDialogService(this)),
             ["appearance"] = () => new AppearanceViewModel(),
             ["globalsettings"] = () => new GlobalSettingsViewModel(),
             ["shortcuts"] = () => new ShortcutsViewModel(),
@@ -206,6 +209,7 @@ internal sealed class MainWindowViewModel : ObservableObject, ILanguageAware
         NavigateToLinuxSettingsCommand = new RelayCommand(() => Navigate("linuxsettings", () => Strings.Menu_LinuxSettings_Title, null, _pageFactories["linuxsettings"]));
         NavigateToPresetModsCommand = new RelayCommand(() => Navigate("mods", () => Strings.Menu_PresetMods_Title, () => Strings.Menu_PresetMods_Description, _pageFactories["mods"]));
         NavigateToFastFlagsCommand = new RelayCommand(() => Navigate("fastflags", () => Strings.Menu_FastFlags_Title, () => Strings.Menu_FastFlags_Description, _pageFactories["fastflags"]));
+        NavigateToPerformanceCommand = new RelayCommand(() => Navigate("performance", () => Strings.Menu_Performance_Title, () => Strings.Menu_Performance_Description, _pageFactories["performance"]));
         NavigateToAppearanceCommand = new RelayCommand(() => Navigate("appearance", () => Strings.Menu_Appearance_Title, () => Strings.Menu_Appearance_Description, _pageFactories["appearance"]));
         NavigateToGlobalSettingsCommand = new RelayCommand(() => Navigate("globalsettings", () => Strings.Menu_GlobalSettings_Title, () => Strings.Menu_GBSEditor_Description, _pageFactories["globalsettings"]));
         NavigateToShortcutsCommand = new RelayCommand(() => Navigate("shortcuts", () => Strings.Common_Shortcuts, () => Strings.Menu_Shortcuts_Description, _pageFactories["shortcuts"]));
@@ -362,6 +366,9 @@ internal sealed class MainWindowViewModel : ObservableObject, ILanguageAware
                 break;
             case "Froststrap.UI.ViewModels.Settings.FastFlagsViewModel":
                 NavigateToFastFlagsCommand.Execute(null);
+                break;
+            case "Froststrap.UI.ViewModels.Settings.PerformanceViewModel":
+                NavigateToPerformanceCommand.Execute(null);
                 break;
             case "Froststrap.UI.ViewModels.Settings.AppearanceViewModel":
                 NavigateToAppearanceCommand.Execute(null);

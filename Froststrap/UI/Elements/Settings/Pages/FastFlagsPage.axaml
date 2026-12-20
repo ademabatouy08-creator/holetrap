@@ -55,6 +55,12 @@ SPDX-License-Identifier: MPL-2.0
                     ToolTip.Tip="{l:Tr Menu_GraphicsPresets_Potato_Description}"
                     Command="{Binding ApplyGraphicsPresetCommand}"
                     CommandParameter="potato" />
+                <Button
+                    Margin="0,0,8,8"
+                    Content="{l:Tr Menu_GraphicsPresets_DirtyRoblox_Title}"
+                    ToolTip.Tip="{l:Tr Menu_GraphicsPresets_DirtyRoblox_Description}"
+                    Command="{Binding ApplyGraphicsPresetCommand}"
+                    CommandParameter="dirty-roblox" />
             </WrapPanel>
 
             <TextBlock

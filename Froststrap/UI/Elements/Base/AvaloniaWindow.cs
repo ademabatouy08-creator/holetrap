@@ -183,7 +183,9 @@ namespace Froststrap.UI.Elements.Base
             string themeName = Enum.GetName(finalTheme) ?? "Dark";
             bool isCustomColors = finalTheme == Enums.Theme.Custom;
             bool isCustomImage = finalTheme == Enums.Theme.Image;
-            bool isBackgroundTheme = isCustomColors || isCustomImage;
+            bool isDirtyTheme = finalTheme == Enums.Theme.Dirty;
+            bool isHoleStrapTheme = finalTheme == Enums.Theme.HoleStrap;
+            bool isBackgroundTheme = isCustomColors || isCustomImage || isDirtyTheme || isHoleStrapTheme;
 
             var faTheme = app.Styles.OfType<FluentAvaloniaTheme>().FirstOrDefault();
 
@@ -255,9 +257,11 @@ namespace Froststrap.UI.Elements.Base
                 app.Resources.MergedDictionaries.Add(customDict);
                 _appliedThemeName = null;
 
-                if (isCustomColors)
+                if (isCustomColors || isDirtyTheme || isHoleStrapTheme)
                 {
-                    backgroundBrush = BuildCustomColorBrush();
+                    backgroundBrush = isDirtyTheme
+                        ? BuildDirtyThemeBrush()
+                        : isHoleStrapTheme ? BuildHoleStrapThemeBrush() : BuildCustomColorBrush();
                     customDict["SurfaceBackdropBrush"] = backgroundBrush;
                 }
                 else
@@ -319,12 +323,56 @@ namespace Froststrap.UI.Elements.Base
             bitmapToDispose?.Dispose();
         }
 
+        private static readonly Color DirtyThemeAccent = Color.Parse("#C47B3E");
+        private static readonly Color HoleStrapThemeAccent = Color.Parse("#E8B872");
+
         private static void ApplyAccentColor(FluentAvaloniaTheme faTheme)
         {
+            var theme = App.Settings.Prop.Theme.GetFinal();
+
             if (App.Settings.Prop.AccentColorMode == Enums.AccentColorMode.Custom
                 && Color.TryParse(App.Settings.Prop.CustomAccentColor, out var customAccent))
                 faTheme.CustomAccentColor = customAccent;
+            else if (theme == Enums.Theme.Dirty)
+                faTheme.CustomAccentColor = DirtyThemeAccent;
+            else if (theme == Enums.Theme.HoleStrap)
+                faTheme.CustomAccentColor = HoleStrapThemeAccent;
             else faTheme.CustomAccentColor = null;
+        }
+
+        // Colors taken from the HoleStrap logo: dark dirt browns and a warm gold accent.
+        private static IBrush BuildHoleStrapThemeBrush()
+        {
+            var stops = new Avalonia.Media.GradientStops
+            {
+                new Avalonia.Media.GradientStop(AdjustForBlur(Color.Parse("#FF0B0908")), 0.0),
+                new Avalonia.Media.GradientStop(AdjustForBlur(Color.Parse("#FF1C1512")), 0.45),
+                new Avalonia.Media.GradientStop(AdjustForBlur(Color.Parse("#FF33251C")), 1.0)
+            };
+
+            return new LinearGradientBrush
+            {
+                GradientStops = stops,
+                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+                EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative)
+            };
+        }
+
+        private static IBrush BuildDirtyThemeBrush()
+        {
+            var stops = new Avalonia.Media.GradientStops
+            {
+                new Avalonia.Media.GradientStop(AdjustForBlur(Color.Parse("#FF120D09")), 0.0),
+                new Avalonia.Media.GradientStop(AdjustForBlur(Color.Parse("#FF241710")), 0.5),
+                new Avalonia.Media.GradientStop(AdjustForBlur(Color.Parse("#FF3A2314")), 1.0)
+            };
+
+            return new LinearGradientBrush
+            {
+                GradientStops = stops,
+                StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
+                EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative)
+            };
         }
 
         private static readonly Color DefaultCustomColor = Color.Parse("#80272F48");

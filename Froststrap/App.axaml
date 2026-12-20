@@ -6,7 +6,7 @@ SPDX-License-Identifier: MPL-2.0
 
 <Application
     x:Class="Froststrap.App"
-    Name="Froststrap"
+    Name="HoleStrap"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:l="using:Froststrap.UI.Localisation"
@@ -16,7 +16,7 @@ SPDX-License-Identifier: MPL-2.0
 >
     <NativeMenu.Menu>
         <NativeMenu>
-            <NativeMenuItem Header="About Froststrap" Click="About_OnClick" />
+            <NativeMenuItem Header="About HoleStrap" Click="About_OnClick" />
 
             <NativeMenuItemSeparator />
 

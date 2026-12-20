@@ -88,12 +88,22 @@ internal static class SoberGraphicsPresets
             ["DFIntCSGLevelOfDetailSwitchingDistance"] = 50
         });
 
+    public static readonly SoberGraphicsPreset DirtyRoblox = new(
+        "dirty-roblox",
+        "Dirty Roblox",
+        "Potato mode with a dirty twist: absolute minimum graphics, no grass, frozen lighting, aggressive geometry LOD.",
+        "performance",
+        UseOpenGl: true,
+        EnableGamemode: true,
+        Potato.Flags);
+
     public static readonly IReadOnlyList<SoberGraphicsPreset> All =
     [
         CompetitiveFps,
         Balanced,
         Cinematic,
-        Potato
+        Potato,
+        DirtyRoblox
     ];
 
     public static void Apply(SoberGraphicsPreset preset)

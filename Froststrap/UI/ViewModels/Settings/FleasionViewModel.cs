@@ -118,6 +118,21 @@ internal sealed class FleasionViewModel : NotifyPropertyChangedViewModel
     public IRelayCommand RemoveSkyCommand { get; }
     public IAsyncRelayCommand ChooseFontCommand { get; }
     public IRelayCommand RemoveFontCommand { get; }
+    public IRelayCommand AddCustomFlagCommand { get; }
+
+    private string _customFlagName = string.Empty;
+    public string CustomFlagName
+    {
+        get => _customFlagName;
+        set => SetProperty(ref _customFlagName, value);
+    }
+
+    private string _customFlagValue = "True";
+    public string CustomFlagValue
+    {
+        get => _customFlagValue;
+        set => SetProperty(ref _customFlagValue, value);
+    }
 
     private string _statusMessage = string.Empty;
     public string StatusMessage
@@ -153,6 +168,7 @@ internal sealed class FleasionViewModel : NotifyPropertyChangedViewModel
         RemoveSkyCommand = new RelayCommand(RemoveSky);
         ChooseFontCommand = new AsyncRelayCommand(ChooseFontAsync);
         RemoveFontCommand = new RelayCommand(RemoveFont);
+        AddCustomFlagCommand = new RelayCommand(AddCustomFlag);
 
         ReloadRules();
 
@@ -423,6 +439,31 @@ internal sealed class FleasionViewModel : NotifyPropertyChangedViewModel
         {
             StatusMessage = $"Police invalide : {ex.Message}";
         }
+    }
+
+    private void AddCustomFlag()
+    {
+        string name = CustomFlagName.Trim();
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            StatusMessage = "Entrez d'abord un nom de FastFlag.";
+            return;
+        }
+
+        string value = CustomFlagValue.Trim();
+        if (string.Equals(value, "true", StringComparison.OrdinalIgnoreCase))
+            value = "True";
+        else if (string.Equals(value, "false", StringComparison.OrdinalIgnoreCase))
+            value = "False";
+
+        if (App.FastFlags is null)
+            return;
+
+        App.FastFlags.SetValue(name, value);
+        App.FastFlags.Save();
+
+        CustomFlagName = string.Empty;
+        StatusMessage = $"FFlag {name} = {value} ajouté sans vérifier la whitelist de Roblox.";
     }
 
     private void RemoveFont()
