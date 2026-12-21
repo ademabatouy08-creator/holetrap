@@ -732,11 +732,14 @@ internal sealed partial class App : Application
         if (UpdaterManager.IsSupported && UpdaterManager.TestUpdateFailureRequested && UpdaterManager.LastFailure is null)
             new UpdaterManager().TripTestUpdateFailure();
 
+        // HoleStrap must always update to the newest release on startup.
+        if (Settings.Prop.UpdateChecks == UpdateCheck.Disabled)
+            Settings.Prop.UpdateChecks = UpdateCheck.Stable;
+
         _ = Task.Run(async () =>
         {
             if (
-                Settings.Prop.UpdateChecks == UpdateCheck.Disabled
-                || !UpdaterManager.IsSupported
+                !UpdaterManager.IsSupported
                 || UpdaterManager.IsCiBuild
                 || LaunchSettings.BypassUpdateCheck
             ) return;

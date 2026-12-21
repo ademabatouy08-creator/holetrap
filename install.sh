@@ -54,10 +54,11 @@ fi
 
 chmod +x "$APPIMAGE"
 
-# Launcher wrapper. --appimage-extract-and-run works without FUSE.
+# Launcher wrapper. APPIMAGE_EXTRACT_AND_RUN works without FUSE,
+# and is inherited by the restarted AppImage after an update.
 cat > "$LAUNCHER" <<EOF
 #!/usr/bin/env bash
-exec "$APPIMAGE" --appimage-extract-and-run "\$@"
+exec env APPIMAGE_EXTRACT_AND_RUN=1 "$APPIMAGE" "\$@"
 EOF
 chmod +x "$LAUNCHER"
 

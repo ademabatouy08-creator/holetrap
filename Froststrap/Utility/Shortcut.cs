@@ -442,7 +442,7 @@ namespace Froststrap.Utility
                 fi
                 export LD_LIBRARY_PATH="$LD_PATH${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
                 case "$EXE" in
-                  *.AppImage) exec "$EXE" --appimage-extract-and-run "$@" ;;
+                  *.AppImage) exec env APPIMAGE_EXTRACT_AND_RUN=1 "$EXE" "$@" ;;
                   *) exec "$EXE" "$@" ;;
                 esac
                 """;
@@ -467,6 +467,7 @@ namespace Froststrap.Utility
 
             try
             {
+                RepairInstallLauncher();
                 string launcher = EnsureLinuxLauncher(Paths.Process);
 
                 foreach (string dir in new[] { Paths.Desktop, GetLinuxAppMenuDir() })
@@ -490,6 +491,37 @@ namespace Froststrap.Utility
             catch (Exception ex)
             {
                 App.Logger.Error($"Failed to repair Linux shortcuts: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Updates the install.sh launcher so the AppImage keeps extracting on restart (needed without FUSE).
+        /// Safe to call on every start.
+        /// </summary>
+        private static void RepairInstallLauncher()
+        {
+            try
+            {
+                string path = Path.Combine(Paths.UserProfile, ".local", "bin", "holestrap");
+
+                if (!File.Exists(path))
+                    return;
+
+                string text = File.ReadAllText(path);
+                string updated = text.Replace(
+                    "exec \"$APPIMAGE\" --appimage-extract-and-run \"$@\"",
+                    "exec env APPIMAGE_EXTRACT_AND_RUN=1 \"$APPIMAGE\" \"$@\"",
+                    StringComparison.Ordinal);
+
+                if (updated == text)
+                    return;
+
+                File.WriteAllText(path, updated);
+                App.Logger.Info("Updated the HoleStrap install launcher to set APPIMAGE_EXTRACT_AND_RUN.");
+            }
+            catch (Exception ex)
+            {
+                App.Logger.Error($"Failed to repair the HoleStrap install launcher: {ex.Message}");
             }
         }
 
