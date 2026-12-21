@@ -70,7 +70,6 @@ jobs:
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || \
             gh release create "$GITHUB_REF_NAME" --title "HoleStrap $GITHUB_REF_NAME" \
               --notes "HoleStrap $GITHUB_REF_NAME"
-          gh release upload "$GITHUB_REF_NAME" "$appimage" install.sh --clobber
 
       - name: Upload Velopack update feed
         if: startsWith(github.ref, 'refs/tags/v')
