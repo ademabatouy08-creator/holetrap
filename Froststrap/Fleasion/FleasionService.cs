@@ -32,6 +32,186 @@ internal static class FleasionService
     public static string RulesPath => Path.Combine(DataRoot, "rules.json");
     public static string ManifestPath => Path.Combine(DataRoot, "overlay_manifest.json");
     public static string OriginalsRoot => Path.Combine(DataRoot, "Originals");
+    public static string FastFlagProfilesDirectory => Path.Combine(DataRoot, "FastFlagProfiles");
+    public static string CustomFastFlagsDirectory => Path.Combine(DataRoot, "CustomFastFlags");
+    public static string SoberAppDataRoot => Path.Combine(Paths.UserProfile, ".var", "app", "org.vinegarhq.Sober", "data", "sober", "appData");
+
+    public static void EnsureCustomFastFlagsDirectory() => Directory.CreateDirectory(CustomFastFlagsDirectory);
+
+    public static Dictionary<string, string> LoadCustomFastFlagFiles()
+    {
+        var merged = new Dictionary<string, string>(StringComparer.Ordinal);
+        try
+        {
+            if (!Directory.Exists(CustomFastFlagsDirectory))
+                return merged;
+
+            foreach (string file in Directory.GetFiles(CustomFastFlagsDirectory, "*.json"))
+            {
+                try
+                {
+                    foreach (KeyValuePair<string, string> pair in ParseFastFlagJson(File.ReadAllText(file)))
+                        merged[pair.Key] = pair.Value;
+                }
+                catch (Exception ex)
+                {
+                    App.Logger.Warn($"Skipping custom FastFlag file '{file}': {ex.Message}");
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            App.Logger.Warn($"Could not read custom FastFlag folder: {ex.Message}");
+        }
+
+        return merged;
+    }
+
+    public static void CreateCustomFastFlagTemplate()
+    {
+        EnsureCustomFastFlagsDirectory();
+        string path = Path.Combine(CustomFastFlagsDirectory, "custom_fflags.example.json");
+        if (File.Exists(path))
+            return;
+
+        var example = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["FFlagDebugSkyGray"] = "True",
+            ["DFFlagDisableDPIScale"] = "True"
+        };
+        File.WriteAllText(path, JsonHelper.Serialize(example));
+    }
+
+    public static List<string> ListFastFlagProfiles()
+    {
+        try
+        {
+            if (!Directory.Exists(FastFlagProfilesDirectory))
+                return [];
+
+            return Directory.GetFiles(FastFlagProfilesDirectory, "*.json")
+                .Select(Path.GetFileNameWithoutExtension)
+                .Where(name => !string.IsNullOrWhiteSpace(name))
+                .Select(name => name!)
+                .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            App.Logger.Warn($"Could not list FastFlag profiles: {ex.Message}");
+            return [];
+        }
+    }
+
+    public static string NormalizeProfileName(string name)
+    {
+        string normalized = (name ?? string.Empty).Trim();
+        if (normalized.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
+            normalized = normalized[..^5].Trim();
+        if (normalized.Length == 0)
+            throw new ArgumentException("Profile name cannot be empty.");
+        if (normalized is "." or ".." || normalized.IndexOfAny(['\\', '/', ':', '*', '?', '"', '<', '>', '|']) >= 0)
+            throw new ArgumentException("Profile name contains an invalid character.");
+        return normalized;
+    }
+
+    public static void SaveFastFlagProfile(string name, IReadOnlyDictionary<string, object> flags)
+    {
+        string normalized = NormalizeProfileName(name);
+        Directory.CreateDirectory(FastFlagProfilesDirectory);
+        var payload = flags.ToDictionary(pair => pair.Key, pair => pair.Value?.ToString() ?? string.Empty, StringComparer.Ordinal);
+        File.WriteAllText(Path.Combine(FastFlagProfilesDirectory, normalized + ".json"), JsonHelper.Serialize(payload));
+    }
+
+    public static Dictionary<string, string> LoadFastFlagProfile(string name)
+    {
+        string path = Path.Combine(FastFlagProfilesDirectory, NormalizeProfileName(name) + ".json");
+        if (!File.Exists(path))
+            throw new FileNotFoundException("Profile no longer exists.");
+
+        return ParseFastFlagJson(File.ReadAllText(path));
+    }
+
+    public static void DeleteFastFlagProfile(string name)
+    {
+        string path = Path.Combine(FastFlagProfilesDirectory, NormalizeProfileName(name) + ".json");
+        if (File.Exists(path))
+            File.Delete(path);
+    }
+
+    public static Dictionary<string, string> ParseFastFlagJson(string json)
+    {
+        using JsonDocument document = JsonDocument.Parse(json, DocumentOptions);
+        JsonElement root = document.RootElement;
+        if (root.ValueKind != JsonValueKind.Object)
+            throw new FormatException("The FastFlag JSON must contain name/value pairs.");
+
+        foreach (string wrapper in new[] { "custom_fflags", "fast_flags", "fflags" })
+        {
+            if (root.TryGetProperty(wrapper, out JsonElement wrapped) && wrapped.ValueKind == JsonValueKind.Object)
+            {
+                root = wrapped;
+                break;
+            }
+        }
+
+        var flags = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (JsonProperty property in root.EnumerateObject())
+        {
+            flags[property.Name] = property.Value.ValueKind switch
+            {
+                JsonValueKind.String => property.Value.GetString() ?? string.Empty,
+                JsonValueKind.True => "True",
+                JsonValueKind.False => "False",
+                JsonValueKind.Number => property.Value.GetRawText(),
+                _ => throw new FormatException($"FastFlag '{property.Name}' needs a string, number or boolean value.")
+            };
+        }
+
+        return flags;
+    }
+
+    public static string ExportFastFlagsJson(IReadOnlyDictionary<string, object> flags)
+        => JsonHelper.Serialize(flags.ToDictionary(pair => pair.Key, pair => pair.Value?.ToString() ?? string.Empty, StringComparer.Ordinal));
+
+    public static (int Removed, string? Error) ClearRobloxCache()
+    {
+        try
+        {
+            if (!Directory.Exists(SoberAppDataRoot))
+                return (0, "Dossier de cache Sober introuvable.");
+
+            string[] targets =
+            [
+                Path.Combine(SoberAppDataRoot, "rbx-storage.db"),
+                Path.Combine(SoberAppDataRoot, "rbx-storage.db-wal"),
+                Path.Combine(SoberAppDataRoot, "rbx-storage.db-shm"),
+                Path.Combine(SoberAppDataRoot, "rbx-storage")
+            ];
+
+            int removed = 0;
+            foreach (string target in targets)
+            {
+                if (File.Exists(target))
+                {
+                    File.Delete(target);
+                    removed++;
+                }
+                else if (Directory.Exists(target))
+                {
+                    Directory.Delete(target, true);
+                    removed++;
+                }
+            }
+
+            return (removed, null);
+        }
+        catch (Exception ex)
+        {
+            App.Logger.Error(ex, "Clearing Roblox cache failed");
+            return (0, ex.Message);
+        }
+    }
 
     public static string FleasionConfigDir
     {

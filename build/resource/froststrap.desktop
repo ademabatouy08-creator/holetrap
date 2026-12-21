@@ -1,9 +1,12 @@
 [Desktop Entry]
-Categories=Game;Utility;
+Type=Application
+Version=1.0
+Name=HoleStrap
 Comment=HoleStrap — a Linux-focused Roblox bootstrapper with Fleasion tools, graphics presets and deep customization.
 Exec=froststrap %u
 Icon=froststrap
+Terminal=false
+Categories=Game;Utility;
+StartupNotify=true
+StartupWMClass=froststrap
 MimeType=x-scheme-handler/roblox;x-scheme-handler/roblox-player;x-scheme-handler/roblox-studio;x-scheme-handler/roblox-studio-auth;x-scheme-handler/sober;
-Name=HoleStrap
-Type=Application
-Version={}

@@ -75,6 +75,46 @@ SPDX-License-Identifier: MPL-2.0
             <x:Double x:Key="SettingsRowMinHeight">68</x:Double>
             <x:Double x:Key="SettingsRowHeaderMinHeight">66</x:Double>
 
+            <!-- HoleStrap console palette -->
+            <FontFamily x:Key="HsBodyFont">avares://Froststrap/Resources/Fonts#Outfit</FontFamily>
+            <FontFamily x:Key="HsDisplayFont">avares://Froststrap/Resources/Fonts#Orbitron</FontFamily>
+
+            <LinearGradientBrush x:Key="HsGradientBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+                <GradientStop Color="#E6F2F2F2" Offset="0" />
+                <GradientStop Color="#E6C4C4C4" Offset="0.5" />
+                <GradientStop Color="#E69A9A9A" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="HsHeroBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+                <GradientStop Color="#A61C1C1C" Offset="0" />
+                <GradientStop Color="#8C161616" Offset="0.55" />
+                <GradientStop Color="#73101010" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="HsPanelBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Color="#80262626" Offset="0" />
+                <GradientStop Color="#66161616" Offset="1" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="HsGameTileBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+                <GradientStop Color="#FF3A3A3A" Offset="0" />
+                <GradientStop Color="#FF222222" Offset="0.55" />
+                <GradientStop Color="#FF484848" Offset="1" />
+            </LinearGradientBrush>
+            <RadialGradientBrush x:Key="HsGlowPurple" Center="50%,50%" GradientOrigin="50%,50%" RadiusX="50%" RadiusY="50%">
+                <GradientStop Color="#66FFFFFF" Offset="0" />
+                <GradientStop Color="#00FFFFFF" Offset="1" />
+            </RadialGradientBrush>
+            <RadialGradientBrush x:Key="HsGlowCyan" Center="50%,50%" GradientOrigin="50%,50%" RadiusX="50%" RadiusY="50%">
+                <GradientStop Color="#44BFBFBF" Offset="0" />
+                <GradientStop Color="#00BFBFBF" Offset="1" />
+            </RadialGradientBrush>
+            <SolidColorBrush x:Key="HsStrokeBrush" Color="#26FFFFFF" />
+            <SolidColorBrush x:Key="HsStrokeAccentBrush" Color="#66FFFFFF" />
+            <SolidColorBrush x:Key="HsTextBrush" Color="#FFF5F5F5" />
+            <SolidColorBrush x:Key="HsMutedBrush" Color="#FFA8A8A8" />
+            <SolidColorBrush x:Key="HsAccentBrush" Color="#FFEDEDED" />
+            <SolidColorBrush x:Key="HsCyanBrush" Color="#FFC2C2C2" />
+            <SolidColorBrush x:Key="HsGreenBrush" Color="#FFE5E5E5" />
+            <SolidColorBrush x:Key="HsDirtBrush" Color="#2EBDBDBD" />
+
             <FontFamily x:Key="BuilderIconsRegular">avares://Froststrap/Resources/Fonts#BuilderIcons-Regular</FontFamily>
             <FontFamily x:Key="BuilderIconsFilled">avares://Froststrap/Resources/Fonts#BuilderIcons-Filled</FontFamily>
 

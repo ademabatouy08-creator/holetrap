@@ -1,5 +1,5 @@
 <!--
-SPDX-FileCopyrightText: 2026 Froststrap
+SPDX-FileCopyrightText: 2026 HoleStrap
 
 SPDX-License-Identifier: MPL-2.0
 -->
@@ -10,19 +10,20 @@ SPDX-License-Identifier: MPL-2.0
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:base="using:Froststrap.UI.Elements.Base"
     xmlns:controls="using:Froststrap.UI.Elements.Controls"
+    xmlns:enums="using:Froststrap.Enums"
     xmlns:gv="using:Froststrap.UI.ViewModels"
     xmlns:ic="clr-namespace:LucideAvalonia;assembly=LucideAvalonia"
-    xmlns:local="using:Froststrap.UI.Elements.Settings"
-    xmlns:enums="using:Froststrap.Enums"
     xmlns:l="using:Froststrap.UI.Localisation"
+    xmlns:local="using:Froststrap.UI.Elements.Settings"
     xmlns:ui="using:FluentAvalonia.UI.Controls"
     xmlns:vm="using:Froststrap.UI.ViewModels.Settings"
     Title="{l:Tr Menu_Title}"
     WindowDecorationsTheme="{StaticResource SettingsWindowDecorationsTheme}"
-    Width="1125"
-    Height="700"
-    MinWidth="750"
-    MinHeight="415"
+    Width="1180"
+    Height="760"
+    MinWidth="920"
+    MinHeight="600"
+    FontFamily="{DynamicResource HsBodyFont}"
     x:DataType="vm:MainWindowViewModel"
     CanResize="True"
     WindowStartupLocation="CenterScreen">
@@ -38,16 +39,202 @@ SPDX-License-Identifier: MPL-2.0
                 <Setter Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
             </Style>
         </Style>
+
+        <Style Selector="Button.perfHeader">
+            <Setter Property="Background" Value="#16FFFFFF" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HsStrokeBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="CornerRadius" Value="10" />
+        </Style>
+        <Style Selector="Button.perfHeader:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#26FFFFFF" />
+        </Style>
+        <Style Selector="Button.perfHeader.active">
+            <Setter Property="Background" Value="{DynamicResource HsGradientBrush}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Foreground" Value="#FF0D0D0D" />
+        </Style>
+        <Style Selector="Button.perfHeader TextBlock">
+            <Setter Property="Foreground" Value="#FFFFFFFF" />
+        </Style>
+        <Style Selector="Button.perfHeader ic|Lucide">
+            <Setter Property="StrokeBrush" Value="#FFFFFFFF" />
+        </Style>
+        <Style Selector="Button.perfHeader.active TextBlock">
+            <Setter Property="Foreground" Value="#FF0D0D0D" />
+        </Style>
+        <Style Selector="Button.perfHeader.active ic|Lucide">
+            <Setter Property="StrokeBrush" Value="#FF0D0D0D" />
+        </Style>
+        <Style Selector="Button.perfHeader.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource HsGradientBrush}" />
+            <Setter Property="Opacity" Value="0.9" />
+        </Style>
+
+        <Style Selector="Border.dockBar">
+            <Setter Property="Background" Value="#66121212" />
+            <Setter Property="BorderBrush" Value="#1FFFFFFF" />
+            <Setter Property="BorderThickness" Value="0,1,0,0" />
+        </Style>
+
+        <Style Selector="controls|IconButton.dockLaunch">
+            <Setter Property="Background" Value="{DynamicResource HsGradientBrush}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="#FF0D0D0D" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <Style Selector="controls|IconButton.dockLaunch:pointerover /template/ Button#PART_PrimaryButton, controls|IconButton.dockLaunch:pointerover /template/ Button#PART_SecondaryButton">
+            <Setter Property="Background" Value="{DynamicResource HsGradientBrush}" />
+            <Setter Property="Opacity" Value="0.9" />
+        </Style>
+        <Style Selector="controls|IconButton.dockLaunch /template/ Button#PART_PrimaryButton">
+            <Setter Property="CornerRadius" Value="12,0,0,12" />
+        </Style>
+        <Style Selector="controls|IconButton.dockLaunch /template/ Button#PART_SecondaryButton">
+            <Setter Property="CornerRadius" Value="0,12,12,0" />
+        </Style>
+
+        <Style Selector="Button.dockSave">
+            <Setter Property="Background" Value="{DynamicResource HsGradientBrush}" />
+            <Setter Property="Foreground" Value="#FF0D0D0D" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <Style Selector="Button.dockSave:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource HsGradientBrush}" />
+            <Setter Property="Opacity" Value="0.9" />
+        </Style>
+        <Style Selector="Button.dockClose">
+            <Setter Property="Background" Value="#1AFFFFFF" />
+            <Setter Property="Foreground" Value="{DynamicResource HsTextBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HsStrokeBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
     </base:AvaloniaWindow.Styles>
 
-    <Grid x:Name="RootGrid" RowDefinitions="Auto,*,56">
+    <base:AvaloniaWindow.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://Froststrap/UI/AppThemes/LegacyNavigationStyles.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </base:AvaloniaWindow.Resources>
+
+    <Grid x:Name="RootGrid" RowDefinitions="Auto,*,Auto">
+        <!-- Subtle ambient light and dirty warm tint behind the glass shell -->
+        <Panel Grid.Row="0" Grid.RowSpan="3" IsVisible="{Binding IsConsoleUi}" IsHitTestVisible="False" ClipToBounds="True">
+            <Ellipse Width="620" Height="620" Fill="{DynamicResource HsGlowPurple}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-280,-360,0,0" Opacity="0.38" />
+            <Ellipse Width="620" Height="620" Fill="{DynamicResource HsGlowCyan}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-330,-300,0" Opacity="0.28" />
+            <Ellipse Width="760" Height="520" Fill="{DynamicResource HsDirtBrush}" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-240,0,0,-260" Opacity="0.8" />
+        </Panel>
+
+        <!-- TITLE BAR -->
         <Border
             Grid.Row="0"
+            Height="52"
+            IsVisible="{Binding IsConsoleUi}"
+            Padding="{Binding TitlebarPadding}"
+            Background="#40121212"
+            BorderBrush="#1FFFFFFF"
+            BorderThickness="0,0,0,1"
+            PointerPressed="TitleBarGrid_PointerPressed">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+                    <Border Width="30" Height="30" CornerRadius="9" Background="{DynamicResource HsGradientBrush}" VerticalAlignment="Center">
+                        <Image Source="avares://Froststrap/Resources/Froststrap.png" Width="19" Height="19" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center" Spacing="-1">
+                        <TextBlock Classes="display" Text="HOLESTRAP" FontSize="13" Foreground="{DynamicResource HsTextBrush}" />
+                        <TextBlock Classes="kicker" Text="CONSOLE" FontSize="8" LetterSpacing="2.4" />
+                    </StackPanel>
+                    <Border Width="1" Height="20" Background="#22FFFFFF" Margin="3,0" />
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <ic:Lucide Icon="{Binding CurrentPageIcon}" Width="15" Height="15" StrokeBrush="{DynamicResource HsAccentBrush}" VerticalAlignment="Center" />
+                        <ItemsControl IsVisible="{Binding HasBreadcrumbs}" ItemsSource="{Binding BreadcrumbItems}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel VerticalAlignment="Center" Orientation="Horizontal" Spacing="4" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="vm:BreadcrumbItemModel">
+                                    <StackPanel VerticalAlignment="Center" Orientation="Horizontal" Spacing="4">
+                                        <Button
+                                            FontSize="12"
+                                            Padding="5,3"
+                                            CornerRadius="6"
+                                            Background="Transparent"
+                                            BorderThickness="0"
+                                            Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).BreadcrumbItemClickedCommand}"
+                                            CommandParameter="{Binding}"
+                                            Content="{Binding Content}"
+                                            Foreground="{DynamicResource HsMutedBrush}"
+                                            IsVisible="{Binding !IsLast}" />
+                                        <ic:Lucide Icon="ChevronRight" Width="12" Height="12" StrokeBrush="{DynamicResource HsMutedBrush}" VerticalAlignment="Center" IsVisible="{Binding !IsLast}" />
+                                        <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource HsTextBrush}" VerticalAlignment="Center" IsVisible="{Binding IsLast}" Text="{Binding Content}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock
+                            x:Name="PageTitleTextTitlebar"
+                            FontSize="12"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource HsTextBrush}"
+                            Text="{Binding CurrentPageTitle}"
+                            IsVisible="{Binding ShowPageTitle}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <controls:IconButton
+                        Icon="Search"
+                        Click="OpenSearchOverlay"
+                        Width="32"
+                        Height="32"
+                        Padding="0"
+                        Background="#1CFFFFFF"
+                        BorderBrush="{DynamicResource HsStrokeBrush}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        IconSize="14"
+                        HorizontalContentAlignment="Center"
+                        VerticalContentAlignment="Center"
+                        ToolTip.Tip="{l:Tr Common_Search}" />
+                    <Button
+                        Classes="perfHeader"
+                        Classes.active="{Binding PerformanceMode}"
+                        Command="{Binding TogglePerformanceCommand}"
+                        Height="32"
+                        Padding="12,0"
+                        VerticalAlignment="Center"
+                        ToolTip.Tip="{l:Tr Menu_PerformanceMode_Description}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <ic:Lucide Icon="Zap" Width="14" Height="14" StrokeThickness="2" />
+                            <TextBlock Text="PERF" FontSize="11" FontWeight="Bold" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Border Width="1" Height="22" Background="#22FFFFFF" Margin="2,0" />
+                    <local:AccountSelectorView PhotoPosition="Right" DropdownDirection="Down" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- LEGACY TITLE BAR -->
+        <Border
+            Grid.Row="0"
+            IsVisible="{Binding IsLegacyUi}"
             Height="{x:Static gv:GlobalViewModel.TitlebarHeight}"
             Padding="{Binding TitlebarPadding}"
             Background="{DynamicResource ControlFillColorDefaultBrush}"
-            PointerPressed="TitleBarGrid_PointerPressed"
-        >      
+            PointerPressed="TitleBarGrid_PointerPressed">
             <Grid ColumnDefinitions="Auto, *, Auto">
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                     <controls:IconButton
@@ -82,24 +269,15 @@ SPDX-License-Identifier: MPL-2.0
                     <StackPanel
                         Classes="pageTitle"
                         Classes.paneClosed="{Binding !#NavView.IsPaneOpen}"
-                        Classes.breadcrumbs="{Binding HasBreadcrumbs}"
                         Orientation="Horizontal"
                         Spacing="14"
                         VerticalAlignment="Center">
                         <StackPanel.Styles>
                             <Style Selector="StackPanel.pageTitle">
                                 <Setter Property="Margin" Value="{Binding OpenSidebarTitleMargin}" />
-                                <Setter Property="Transitions">
-                                    <Transitions>
-                                        <ThicknessTransition Property="Margin" Duration="0:0:0.2" Easing="CubicEaseOut" />
-                                    </Transitions>
-                                </Setter>
                             </Style>
                             <Style Selector="StackPanel.pageTitle.paneClosed">
                                 <Setter Property="Margin" Value="8,0,0,0" />
-                            </Style>
-                            <Style Selector="StackPanel.pageTitle.breadcrumbs">
-                                <Setter Property="Spacing" Value="9" />
                             </Style>
                         </StackPanel.Styles>
                         <ic:Lucide
@@ -108,7 +286,6 @@ SPDX-License-Identifier: MPL-2.0
                             Height="14"
                             Foreground="{DynamicResource TextFillColorPrimaryBrush}"
                             VerticalAlignment="Center" />
-
                         <ItemsControl IsVisible="{Binding HasBreadcrumbs}" ItemsSource="{Binding BreadcrumbItems}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
@@ -148,9 +325,7 @@ SPDX-License-Identifier: MPL-2.0
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-
                         <TextBlock
-                            x:Name="PageTitleTextTitlebar"
                             FontSize="{x:Static gv:GlobalViewModel.TitlebarTextSize}"
                             FontWeight="SemiBold"
                             Foreground="{DynamicResource TextFillColorPrimaryBrush}"
@@ -162,22 +337,18 @@ SPDX-License-Identifier: MPL-2.0
             </Grid>
         </Border>
 
+        <!-- TOP NAVIGATION + CONTENT -->
         <ui:FANavigationView
             Name="NavView"
             Grid.Row="1"
-            Background="{DynamicResource ControlFillColorDefaultBrush}"
+            Background="Transparent"
+            IsPaneOpen="True"
             ItemInvoked="NavView_ItemInvoked"
             OpenPaneLength="220">
             <ui:FANavigationView.MenuItems>
-                <ui:FANavigationViewItem Content="{l:Tr Menu_Integrations_Title}" Tag="integrations">
+                <ui:FANavigationViewItem Content="{l:Tr Menu_Home_Title}" Tag="home">
                     <ui:FANavigationViewItem.Icon>
-                        <ic:Lucide Icon="Plus" />
-                    </ui:FANavigationViewItem.Icon>
-                </ui:FANavigationViewItem>
-
-                <ui:FANavigationViewItem Content="{l:Tr Menu_Bootstrapper_Title}" Tag="bootstrapper">
-                    <ui:FANavigationViewItem.Icon>
-                        <ic:Lucide Icon="Play" />
+                        <ic:Lucide Icon="LayoutDashboard" />
                     </ui:FANavigationViewItem.Icon>
                 </ui:FANavigationViewItem>
 
@@ -187,15 +358,45 @@ SPDX-License-Identifier: MPL-2.0
                     </ui:FANavigationViewItem.Icon>
                 </ui:FANavigationViewItem>
 
-                <ui:FANavigationViewItem Content="{l:Tr Common_Deployment}" Tag="channels">
+                <ui:FANavigationViewItem Content="{l:Tr Menu_Performance_Title}" Tag="performance">
                     <ui:FANavigationViewItem.Icon>
-                        <ic:Lucide Icon="HardDriveUpload" />
+                        <ic:Lucide Icon="Zap" />
                     </ui:FANavigationViewItem.Icon>
                 </ui:FANavigationViewItem>
 
-                <ui:FANavigationViewItem Margin="0,8,0,0" Content="{l:Tr Menu_PresetMods_Title}" Tag="mods">
+                <ui:FANavigationViewItem Content="{l:Tr Menu_Optimizer_Title}" Tag="optimizer">
+                    <ui:FANavigationViewItem.Icon>
+                        <ic:Lucide Icon="Wrench" />
+                    </ui:FANavigationViewItem.Icon>
+                </ui:FANavigationViewItem>
+
+                <ui:FANavigationViewItem Content="{l:Tr Menu_Shaders_Title}" Tag="shaders">
+                    <ui:FANavigationViewItem.Icon>
+                        <ic:Lucide Icon="WandSparkles" />
+                    </ui:FANavigationViewItem.Icon>
+                </ui:FANavigationViewItem>
+
+                <ui:FANavigationViewItem Content="{l:Tr Menu_GameFlags_Title}" Tag="gameflags">
+                    <ui:FANavigationViewItem.Icon>
+                        <ic:Lucide Icon="Trophy" />
+                    </ui:FANavigationViewItem.Icon>
+                </ui:FANavigationViewItem>
+
+                <ui:FANavigationViewItem Content="{l:Tr Menu_FastFlags_Title}" Tag="fastflags">
+                    <ui:FANavigationViewItem.Icon>
+                        <ic:Lucide Icon="Flag" />
+                    </ui:FANavigationViewItem.Icon>
+                </ui:FANavigationViewItem>
+
+                <ui:FANavigationViewItem Content="{l:Tr Menu_PresetMods_Title}" Tag="mods">
                     <ui:FANavigationViewItem.Icon>
                         <ic:Lucide Icon="BookOpen" />
+                    </ui:FANavigationViewItem.Icon>
+                </ui:FANavigationViewItem>
+
+                <ui:FANavigationViewItem Content="{l:Tr Menu_Console_Title}" Tag="console">
+                    <ui:FANavigationViewItem.Icon>
+                        <ic:Lucide Icon="Terminal" />
                     </ui:FANavigationViewItem.Icon>
                 </ui:FANavigationViewItem>
 
@@ -205,21 +406,15 @@ SPDX-License-Identifier: MPL-2.0
                     </ui:FANavigationViewItem.Icon>
                 </ui:FANavigationViewItem>
 
-                <ui:FANavigationViewItem Margin="0,8,0,0" Content="{l:Tr Menu_FastFlags_Title}" Tag="fastflags">
+                <ui:FANavigationViewItem Content="{l:Tr Menu_Integrations_Title}" Tag="integrations">
                     <ui:FANavigationViewItem.Icon>
-                        <ic:Lucide Icon="Flag" />
+                        <ic:Lucide Icon="SlidersHorizontal" />
                     </ui:FANavigationViewItem.Icon>
                 </ui:FANavigationViewItem>
 
-                <ui:FANavigationViewItem Content="{l:Tr Menu_Performance_Title}" Tag="performance">
+                <ui:FANavigationViewItem Content="{l:Tr Common_Deployment}" Tag="channels">
                     <ui:FANavigationViewItem.Icon>
-                        <ic:Lucide Icon="Zap" />
-                    </ui:FANavigationViewItem.Icon>
-                </ui:FANavigationViewItem>
-
-                <ui:FANavigationViewItem Content="{l:Tr Menu_Fleasion_Title}" Tag="fleasion">
-                    <ui:FANavigationViewItem.Icon>
-                        <ic:Lucide Icon="WandSparkles" />
+                        <ic:Lucide Icon="HardDriveUpload" />
                     </ui:FANavigationViewItem.Icon>
                 </ui:FANavigationViewItem>
 
@@ -235,9 +430,15 @@ SPDX-License-Identifier: MPL-2.0
                     </ui:FANavigationViewItem.Icon>
                 </ui:FANavigationViewItem>
 
-                <ui:FANavigationViewItem Margin="0,8,0,0" Content="{l:Tr Common_Shortcuts}" Tag="shortcuts">
+                <ui:FANavigationViewItem Content="{l:Tr Common_Shortcuts}" Tag="shortcuts">
                     <ui:FANavigationViewItem.Icon>
                         <ic:Lucide Icon="Link2" />
+                    </ui:FANavigationViewItem.Icon>
+                </ui:FANavigationViewItem>
+
+                <ui:FANavigationViewItem Content="{l:Tr Menu_Fleasion_Title}" Tag="fleasion">
+                    <ui:FANavigationViewItem.Icon>
+                        <ic:Lucide Icon="Sparkles" />
                     </ui:FANavigationViewItem.Icon>
                 </ui:FANavigationViewItem>
             </ui:FANavigationView.MenuItems>
@@ -247,7 +448,7 @@ SPDX-License-Identifier: MPL-2.0
                     <ui:FAInfoBar
                         x:Name="AlertBar"
                         Grid.Row="0"
-                        Margin="12,12,12,0"
+                        Margin="14,10,14,0"
                         IsClosable="False"
                         Severity="Informational" />
                     <Panel Grid.Row="1">
@@ -260,12 +461,75 @@ SPDX-License-Identifier: MPL-2.0
             </ui:FANavigationView.Content>
         </ui:FANavigationView>
 
+        <!-- CONSOLE DOCK -->
+        <Border Grid.Row="2" IsVisible="{Binding IsConsoleUi}" Height="66" Padding="18,0" Classes="dockBar">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="10">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Ellipse Width="7" Height="7" Fill="{DynamicResource HsGreenBrush}" VerticalAlignment="Center" />
+                    <TextBlock Classes="display" Text="HOLESTRAP" FontSize="10" Foreground="{DynamicResource HsMutedBrush}" VerticalAlignment="Center" />
+                    <TextBlock Text="CONSOLE" Classes="kicker" FontSize="8" LetterSpacing="2" Foreground="{DynamicResource HsAccentBrush}" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <controls:IconButton
+                    FontWeight="SemiBold"
+                    Grid.Column="2"
+                    Classes="ghost"
+                    Icon="CircleAlert"
+                    Height="40"
+                    Padding="16,0"
+                    CornerRadius="12"
+                    Command="{Binding OpenAboutCommand}"
+                    Content="{l:Tr Menu_About_Title}" />
+
+                <controls:IconButton Grid.Column="3"
+                                     Height="42"
+                                     Padding="20,0"
+                                     Classes="DropDownButton dockLaunch"
+                                     Command="{Binding SaveAndLaunchSettingsCommand}"
+                                     Content="{Binding LaunchButtonText}">
+                    <controls:IconButton.Flyout>
+                        <MenuFlyout Placement="TopEdgeAlignedRight">
+                            <MenuItem Header="{Binding PlayerMenuItemText}" Command="{Binding SetLaunchModeCommand}"
+                                      CommandParameter="{x:Static enums:LaunchMode.Player}">
+                                <MenuItem.Icon>
+                                    <ic:Lucide Icon="Gamepad2" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="{l:Tr Common_Studio}" Command="{Binding SetLaunchModeCommand}"
+                                      CommandParameter="{x:Static enums:LaunchMode.Studio}">
+                                <MenuItem.Icon>
+                                    <ic:Lucide Icon="Wrench" />
+                                </MenuItem.Icon>
+                            </MenuItem>
+                        </MenuFlyout>
+                    </controls:IconButton.Flyout>
+                </controls:IconButton>
+
+                <Button
+                    Grid.Column="4"
+                    Height="42"
+                    Padding="20,0"
+                    Classes="dockSave"
+                    Command="{Binding SaveSettingsCommand}"
+                    Content="{l:Tr Menu_Save}" />
+                <Button
+                    Grid.Column="5"
+                    Height="42"
+                    Padding="18,0"
+                    Classes="dockClose"
+                    Command="{Binding CloseWindowCommand}"
+                    Content="{l:Tr Common_Close}" />
+            </Grid>
+        </Border>
+
+        <!-- LEGACY DOCK -->
         <Border
             Grid.Row="2"
+            IsVisible="{Binding IsLegacyUi}"
             Height="56"
             Padding="10,0,10,0"
             Background="{DynamicResource ControlFillColorDefaultBrush}"
-            BorderBrush="{DynamicResource ControlStrokeColorDefault}"
+            BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
             BorderThickness="0,1,0,0">
             <Grid ColumnDefinitions="Auto, *, Auto, Auto, Auto" ColumnSpacing="8">
                 <controls:IconButton
@@ -276,8 +540,7 @@ SPDX-License-Identifier: MPL-2.0
                     Height="36"
                     Padding="20,0"
                     Command="{Binding OpenAboutCommand}"
-                    Content="{l:Tr Menu_About_Title}"
-                />
+                    Content="{l:Tr Menu_About_Title}" />
                 <controls:IconButton Grid.Column="2"
                                      FontWeight="SemiBold"
                                      Height="36"

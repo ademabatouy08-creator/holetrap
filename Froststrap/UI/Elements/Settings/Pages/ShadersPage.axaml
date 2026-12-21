@@ -1,0 +1,82 @@
+<!--
+SPDX-FileCopyrightText: 2026 HoleStrap
+
+SPDX-License-Identifier: MPL-2.0
+-->
+
+<UserControl
+    x:Class="Froststrap.UI.Elements.Settings.Pages.ShadersPage"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Froststrap.UI.Elements.Controls"
+    xmlns:ff="using:Froststrap.FastFlags"
+    xmlns:l="using:Froststrap.UI.Localisation"
+    xmlns:vm="using:Froststrap.UI.ViewModels.Settings"
+    x:DataType="vm:ShadersViewModel">
+    <ScrollViewer
+        Grid.Row="1"
+        VerticalScrollBarVisibility="Hidden"
+        IsScrollInertiaEnabled="True">
+        <StackPanel Margin="14,10">
+            <controls:SectionHeader
+                Title="{l:Tr Menu_Shaders_Title}"
+                Description="{l:Tr Menu_Shaders_Description}"
+                Margin="0,4,0,4" />
+
+            <controls:SectionHeader
+                Title="{l:Tr Menu_Shaders_Presets_Title}"
+                Margin="0,4,0,4" />
+
+            <ItemsControl ItemsSource="{Binding Presets, Mode=OneTime}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="ff:SoberGraphicsPreset">
+                        <Button
+                            Margin="0,0,8,8"
+                            Content="{Binding Name}"
+                            ToolTip.Tip="{Binding Description}"
+                            Command="{Binding $parent[UserControl].((vm:ShadersViewModel)DataContext).ApplyPresetCommand}"
+                            CommandParameter="{Binding Id}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock
+                Text="{Binding Status}"
+                FontSize="12"
+                FontWeight="SemiBold"
+                TextWrapping="Wrap"
+                Margin="0,0,0,8" />
+
+            <controls:SectionHeader
+                Title="{l:Tr Menu_Shaders_Lighting_Title}"
+                Margin="0,8,0,4" />
+
+            <controls:OptionControl
+                Header="{l:Tr Menu_Shaders_Lighting_Title}"
+                Description="{l:Tr Menu_Shaders_Lighting_Description}">
+                <ComboBox
+                    MinWidth="200"
+                    ItemsSource="{Binding LightingOptions, Mode=OneTime}"
+                    SelectedItem="{Binding SelectedLighting, Mode=TwoWay}" />
+            </controls:OptionControl>
+
+            <controls:ToggleOption
+                Header="{l:Tr Menu_Shaders_GraySky_Title}"
+                Description="{l:Tr Menu_Shaders_GraySky_Description}"
+                IsChecked="{Binding EnableGraySky}" />
+            <controls:ToggleOption
+                Header="{l:Tr Menu_Shaders_DisablePostFx_Title}"
+                Description="{l:Tr Menu_Shaders_DisablePostFx_Description}"
+                IsChecked="{Binding DisablePostFx}" />
+            <controls:ToggleOption
+                Header="{l:Tr Menu_Shaders_NoGuiBlur_Title}"
+                Description="{l:Tr Menu_Shaders_NoGuiBlur_Description}"
+                IsChecked="{Binding NoGuiBlur}" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

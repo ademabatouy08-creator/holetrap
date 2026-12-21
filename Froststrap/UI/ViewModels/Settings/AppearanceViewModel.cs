@@ -148,6 +148,24 @@ namespace Froststrap.UI.ViewModels.Settings
 
         public static bool IsCustomRobloxIconSelected => App.Settings.Prop.RobloxIcon == RobloxIcon.IconCustom;
 
+        public bool LegacyUi
+        {
+            get => App.Settings.Prop.LegacyUi;
+            set
+            {
+                if (App.Settings.Prop.LegacyUi == value)
+                    return;
+
+                App.Settings.Prop.LegacyUi = value;
+                App.Settings.Save();
+                OnPropertyChanged(nameof(LegacyUi));
+
+                App.ApplyUiMode();
+                AvaloniaWindow.ApplyTheme();
+                UI.Elements.Settings.MainWindow.Instance?.ApplyUiMode();
+            }
+        }
+
         public static bool DisableAnimations
         {
             get => App.Settings.Prop.DisableAnimations;

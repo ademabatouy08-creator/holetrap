@@ -29,6 +29,8 @@ internal abstract class LogLocatorBase(IClientLayout layout, Func<string?> logsR
 
     public virtual async Task<FileInfo?> FindLatestAsync(DateTime notBefore, CancellationToken cancellationToken = default)
     {
+        int attempts = 0;
+
         while (!cancellationToken.IsCancellationRequested)
         {
             string? root = LogsRoot;
@@ -57,9 +59,13 @@ internal abstract class LogLocatorBase(IClientLayout layout, Func<string?> logsR
                 }
             }
 
-            string kind = LogKindToken?.Trim('_') ?? Layout.ClientId;
-            App.Logger.Info($"No recent '{kind}' log file yet, waiting 1000...");
-            await Task.Delay(1000, cancellationToken);
+            if (attempts++ % 10 == 0)
+            {
+                string kind = LogKindToken?.Trim('_') ?? Layout.ClientId;
+                App.Logger.Info($"No recent '{kind}' log file yet, waiting...");
+            }
+
+            await Task.Delay(100, cancellationToken);
         }
 
         return null;

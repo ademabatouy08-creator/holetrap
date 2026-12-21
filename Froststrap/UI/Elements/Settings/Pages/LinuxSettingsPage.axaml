@@ -74,6 +74,7 @@ SPDX-License-Identifier: MPL-2.0
                     <TextBox
                         PlaceholderText="{l:Tr Menu_LinuxSettings_CustomStretch_Placeholder}"
                         Text="{Binding CustomStretchResolution, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        LostFocus="CustomStretchResolution_LostFocus"
                         IsEnabled="{Binding CustomStretchEnabled}" />
                     <TextBlock
                         Text="{Binding CurrentStretchInfo}"

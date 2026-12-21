@@ -38,7 +38,11 @@ internal static class SoberGraphicsPresets
             ["FIntFRMMinGrassDistance"] = 0,
             ["DFFlagTextureQualityOverrideEnabled"] = true,
             ["DFIntTextureQualityOverride"] = 0,
-            ["FFlagDebugSkyGray"] = true
+            ["FFlagDebugSkyGray"] = true,
+            ["FFlagDebugDisableOTAMaterialTexture"] = true,
+            ["FIntDebugTextureManagerSkipMips"] = 16,
+            ["DFIntDebugTextureManagerSkipMips"] = 16,
+            ["TM2SkipMipsForUnstreamable2"] = true
         });
 
     public static readonly SoberGraphicsPreset Balanced = new(

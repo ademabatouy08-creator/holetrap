@@ -20,6 +20,11 @@ internal sealed class SoberLauncher(IClientLayout layout, FlatpakProcessService 
 
     private static readonly string[] DisplayVariables = ["DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY"];
 
+    // NVIDIA PRIME offload for the GTX GPU. Do not add __GLX_VENDOR_LIBRARY_NAME=nvidia here:
+    // inside the Flatpak sandbox it makes Vulkan fail to load and Sober shows a black screen.
+    private const string FlatpakEnvArgs =
+        "--env=__NV_PRIME_RENDER_OFFLOAD=1 --env=__VK_LAYER_NV_optimus=NVIDIA_only";
+
     public async Task<LaunchResult> LaunchAsync(
         ClientInstall install,
         LaunchRequest request,
@@ -28,8 +33,13 @@ internal sealed class SoberLauncher(IClientLayout layout, FlatpakProcessService 
         ApplyLaunchSettings();
 
         KillPreviousGamescope();
-        processes.KillApp();
-        await Task.Delay(400, cancellationToken);
+
+        // Only kill Sober if it is actually running; avoid the flatpak subprocess and wait otherwise.
+        if (processes.IsRunning())
+        {
+            processes.KillApp();
+            await Task.Delay(250, cancellationToken);
+        }
 
         string commandLine = request.CommandLine ?? string.Empty;
 
@@ -66,7 +76,7 @@ internal sealed class SoberLauncher(IClientLayout layout, FlatpakProcessService 
     }
 
     private int LaunchDirectly(string commandLine)
-        => Launch("flatpak", $"run {processes.FlatpakId} {commandLine}");
+        => Launch("flatpak", $"run {FlatpakEnvArgs} {processes.FlatpakId} {commandLine}");
 
     /// <summary>
     /// Stops a gamescope instance that HoleStrap started for Sober before, so a new
@@ -102,7 +112,10 @@ internal sealed class SoberLauncher(IClientLayout layout, FlatpakProcessService 
                 {
                     using Process process = Process.GetProcessById(pid);
                     process.Kill();
-                    App.Logger.Info($"Stopped previous gamescope instance (PID {pid}).");
+                    if (!process.WaitForExit(2000))
+                        App.Logger.Warn($"Previous gamescope instance (PID {pid}) did not exit within 2 seconds.");
+                    else
+                        App.Logger.Info($"Stopped previous gamescope instance (PID {pid}).");
                 }
                 catch
                 {
@@ -151,8 +164,37 @@ internal sealed class SoberLauncher(IClientLayout layout, FlatpakProcessService 
             return null;
         }
 
-        string arguments = $"--expose-wayland -w {width} -h {height} -S stretch -f -- flatpak run {flatpakId} {commandLine}";
+        (int outputWidth, int outputHeight) = ResolveOutputResolution();
+        string arguments = $"-w {width} -h {height} -W {outputWidth} -H {outputHeight} -S stretch -f -- flatpak run {FlatpakEnvArgs} {flatpakId} {commandLine}";
         return (gamescope, arguments);
+    }
+
+    /// <summary>
+    /// Returns the primary screen resolution used as the gamescope output size (-W/-H).
+    /// Falls back to 1920x1080 when no window/screen is available.
+    /// </summary>
+    private static (int Width, int Height) ResolveOutputResolution()
+    {
+        try
+        {
+            (int Width, int Height) ReadScreens()
+            {
+                var lifetime = Avalonia.Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime;
+                var window = lifetime?.MainWindow ?? lifetime?.Windows.FirstOrDefault();
+                var bounds = window?.Screens.Primary?.Bounds ?? window?.Screens.All.FirstOrDefault()?.Bounds;
+                if (bounds is { Width: > 0, Height: > 0 } b)
+                    return (b.Width, b.Height);
+                return (1920, 1080);
+            }
+
+            return Avalonia.Threading.Dispatcher.UIThread.CheckAccess()
+                ? ReadScreens()
+                : Avalonia.Threading.Dispatcher.UIThread.Invoke(ReadScreens);
+        }
+        catch
+        {
+            return (1920, 1080);
+        }
     }
 
     private static string? ResolveGamescope()
@@ -209,7 +251,7 @@ internal sealed class SoberLauncher(IClientLayout layout, FlatpakProcessService 
             FileName = systemdRun,
             Arguments = $"--user --collect --quiet --expand-environment=no --unit={unit} "
                 + $"\"--description=Roblox (Sober), launched by Froststrap\"{passthrough} "
-                + $"\"{flatpak}\" run {processes.FlatpakId} {commandLine}",
+                + $"\"{flatpak}\" run {FlatpakEnvArgs} {processes.FlatpakId} {commandLine}",
             UseShellExecute = false,
             RedirectStandardError = true,
         };

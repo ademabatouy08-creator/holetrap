@@ -102,18 +102,16 @@ SPDX-License-Identifier: MPL-2.0
             <Setter Property="Background" Value="Transparent" />
         </Style>
         <Style Selector="Button.gameItem Border.surface">
-            <Setter Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource ControlElevationBorderBrush}" />
+            <Setter Property="Background" Value="{DynamicResource HsPanelBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HsStrokeBrush}" />
             <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="16" />
             <Setter Property="ClipToBounds" Value="True" />
-            <Setter Property="Transitions">
-                <Transitions>
-                    <BrushTransition Property="Background" Duration="0:0:0.083" />
-                </Transitions>
-            </Setter>
+            <Setter Property="BoxShadow" Value="0 10 24 0 #44000000" />
         </Style>
         <Style Selector="Button.gameItem:pointerover Border.surface">
-            <Setter Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}" />
+            <Setter Property="Background" Value="#992C2C2C" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HsAccentBrush}" />
         </Style>
 
         <Style Selector="ItemsControl.games">
@@ -124,9 +122,9 @@ SPDX-License-Identifier: MPL-2.0
             </Setter>
             <Setter Property="ItemTemplate">
                 <DataTemplate x:DataType="models:QuickPlayGameItem">
-                    <Button Classes="gameItem" Width="190" Margin="4">
-                        <Border Classes="surface" CornerRadius="12,12,6,6">
-                            <Grid RowDefinitions="190,Auto">
+                    <Button Classes="gameItem" Width="216" Margin="5">
+                        <Border Classes="surface" CornerRadius="16">
+                            <Grid RowDefinitions="176,Auto">
                                 <Image
                                     Source="{Binding ThumbnailBitmap}"
                                     Stretch="UniformToFill"
@@ -317,10 +315,11 @@ SPDX-License-Identifier: MPL-2.0
                 <Border
                     Margin="0,0,0,16"
                     Padding="16"
-                    Background="{DynamicResource ControlFillColorDefaultBrush}"
-                    BorderBrush="{DynamicResource ControlElevationBorderBrush}"
+                    Background="{DynamicResource HsPanelBrush}"
+                    BorderBrush="{DynamicResource HsStrokeBrush}"
                     BorderThickness="1"
-                    CornerRadius="8">
+                    CornerRadius="16"
+                    BoxShadow="0 12 28 0 #44000000">
                     <StackPanel Spacing="16">
                         <Grid ColumnDefinitions="*,180,Auto,Auto,Auto" ColumnSpacing="8">
                         <AutoCompleteBox

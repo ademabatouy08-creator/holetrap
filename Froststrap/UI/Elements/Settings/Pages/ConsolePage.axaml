@@ -1,0 +1,48 @@
+<!--
+SPDX-FileCopyrightText: 2026 HoleStrap
+
+SPDX-License-Identifier: MPL-2.0
+-->
+
+<UserControl
+    x:Class="Froststrap.UI.Elements.Settings.Pages.ConsolePage"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Froststrap.UI.Elements.Controls"
+    xmlns:l="using:Froststrap.UI.Localisation"
+    xmlns:vm="using:Froststrap.UI.ViewModels.Settings"
+    x:DataType="vm:ConsoleViewModel">
+    <Grid RowDefinitions="Auto,*" Margin="14,10">
+        <StackPanel Grid.Row="0">
+            <controls:SectionHeader
+                Title="{l:Tr Menu_Console_Title}"
+                Description="{l:Tr Menu_Console_Description}"
+                Margin="0,4,0,4" />
+            <Button
+                HorizontalAlignment="Left"
+                Margin="0,0,0,8"
+                Content="{l:Tr Menu_Console_Refresh}"
+                Command="{Binding RefreshCommand}" />
+        </StackPanel>
+
+        <Border
+            Grid.Row="1"
+            Background="{DynamicResource ControlFillColorDefaultBrush}"
+            BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="6"
+            Padding="8">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                <TextBox
+                    Text="{Binding LogText, Mode=OneWay}"
+                    IsReadOnly="True"
+                    AcceptsReturn="True"
+                    TextWrapping="NoWrap"
+                    BorderThickness="0"
+                    Background="Transparent"
+                    FontFamily="monospace"
+                    FontSize="11" />
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</UserControl>

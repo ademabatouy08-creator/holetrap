@@ -11,10 +11,12 @@ namespace Froststrap.Models.SettingTasks
         private readonly Dictionary<T, Dictionary<string, ModPresetFileData>> _fileDataMap = [];
 
         private readonly Dictionary<T, Dictionary<string, string>> _map;
+        private readonly string[] _cleanupPaths;
 
-        public EnumModPresetTask(string name, Dictionary<T, Dictionary<string, string>> map) : base("ModPreset", name)
+        public EnumModPresetTask(string name, Dictionary<T, Dictionary<string, string>> map, string[]? cleanupPaths = null) : base("ModPreset", name)
         {
             _map = map;
+            _cleanupPaths = cleanupPaths ?? [];
 
             foreach (var enumPair in _map)
             {
@@ -41,10 +43,30 @@ namespace Froststrap.Models.SettingTasks
 
             if (originalResourceMap != null) foreach (var (path, data) in originalResourceMap)
             {
-                if (newResourceMap == null || !newResourceMap.ContainsKey(path) && data.HashMatches())
+                if (newResourceMap == null || !newResourceMap.ContainsKey(path))
                 {
-                    Filesystem.AssertReadOnly(data.FullFilePath);
-                    File.Delete(data.FullFilePath);
+                    string fullPath = data.FullFilePath;
+                    if (File.Exists(fullPath))
+                    {
+                        Filesystem.AssertReadOnly(fullPath);
+                        File.Delete(fullPath);
+                    }
+                }
+            }
+
+            // Remove stale overrides that are not part of the newly selected preset
+            // (for example leftover files from an older cursor preset).
+            foreach (string path in _cleanupPaths)
+            {
+                if (newResourceMap != null && newResourceMap.ContainsKey(path))
+                    continue;
+
+                string[] parts = path.Split(['\\', '/'], StringSplitOptions.RemoveEmptyEntries);
+                string fullPath = Path.Combine(Paths.Modifications, Path.Combine(parts));
+                if (File.Exists(fullPath))
+                {
+                    Filesystem.AssertReadOnly(fullPath);
+                    File.Delete(fullPath);
                 }
             }
 
@@ -52,20 +74,19 @@ namespace Froststrap.Models.SettingTasks
             {
                 foreach (var data in newResourceMap.Values)
                 {
-                    if (data.HashMatches())
-                        return;
-
                     Directory.CreateDirectory(
                         Path.GetDirectoryName(data.FullFilePath)!
                     );
 
-                    using var resourceStream = data.ResourceStream;
-                    using var memoryStream = new MemoryStream();
+                    if (!data.HashMatches())
+                    {
+                        using var resourceStream = data.ResourceStream;
+                        using var memoryStream = new MemoryStream();
+                        resourceStream.CopyTo(memoryStream);
 
-                    resourceStream.CopyTo(memoryStream);
-
-                    Filesystem.AssertReadOnly(data.FullFilePath);
-                    File.WriteAllBytes(data.FullFilePath, memoryStream.ToArray());
+                        Filesystem.AssertReadOnly(data.FullFilePath);
+                        File.WriteAllBytes(data.FullFilePath, memoryStream.ToArray());
+                    }
                 }
             }
 

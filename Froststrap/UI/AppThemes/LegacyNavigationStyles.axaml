@@ -1,0 +1,123 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia">
+
+    <!-- Classic sidebar navigation used by the old UI mode. -->
+    <ControlTheme x:Key="LegacyNavTheme" TargetType="ui:FANavigationView">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <SplitView Name="RootSplitView"
+                           Background="{TemplateBinding Background}"
+                           DisplayMode="CompactInline"
+                           IsPaneOpen="{TemplateBinding IsPaneOpen}"
+                           OpenPaneLength="{TemplateBinding OpenPaneLength}"
+                           CompactPaneLength="{TemplateBinding CompactPaneLength}"
+                           PaneBackground="Transparent"
+                           KeyboardNavigation.IsTabStop="False">
+                    <SplitView.Pane>
+                        <ScrollViewer Name="MenuItemsScrollViewer"
+                                      Margin="-1,3"
+                                      HorizontalScrollBarVisibility="Disabled"
+                                      VerticalScrollBarVisibility="Auto">
+                            <StackPanel Name="PART_MenuItemsHost" KeyboardNavigation.TabNavigation="Once" />
+                        </ScrollViewer>
+                    </SplitView.Pane>
+
+                    <Border Name="ContentGridBorder"
+                            ClipToBounds="True"
+                            Background="{DynamicResource LayerFillColorDefaultBrush}"
+                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1,1,0,0"
+                            CornerRadius="8,0,0,0">
+                        <ContentPresenter Name="PART_ContentPresenter"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}" />
+                    </Border>
+                </SplitView>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+    <ControlTheme x:Key="LegacyNavItemTheme" TargetType="ui:FANavigationViewItem">
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="FontFamily" Value="{DynamicResource ContentControlThemeFontFamily}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="LayoutRoot"
+                        MinHeight="36"
+                        Margin="4,2"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="4"
+                        TemplatedControl.IsTemplateFocusTarget="True">
+                    <Panel>
+                        <Border Name="SelectionIndicator"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Center"
+                                Width="3"
+                                Height="16"
+                                CornerRadius="2"
+                                Background="{DynamicResource AccentFillColorDefaultBrush}"
+                                Opacity="0"
+                                RenderTransform="scale(0.7)" />
+
+                        <Grid ColumnDefinitions="40,*" Margin="0,0,14,0">
+                            <Viewbox Width="18" Height="18" HorizontalAlignment="Center">
+                                <ContentPresenter Content="{TemplateBinding Icon}" />
+                            </Viewbox>
+
+                            <ContentPresenter Name="ContentPresenter"
+                                              Grid.Column="1"
+                                              Margin="4,-1,8,0"
+                                              Padding="{TemplateBinding Padding}"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Grid>
+                    </Panel>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:compact">
+            <Setter Property="ToolTip.Tip" Value="{Binding Content, RelativeSource={RelativeSource Self}}" />
+        </Style>
+
+        <Style Selector="^:pointerover /template/ Border#LayoutRoot">
+            <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+        </Style>
+
+        <Style Selector="^:pressed">
+            <Style Selector="^ /template/ Border#LayoutRoot">
+                <Setter Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
+            </Style>
+            <Style Selector="^ /template/ ContentPresenter#ContentPresenter">
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+            </Style>
+        </Style>
+
+        <Style Selector="^:selected">
+            <Style Selector="^ /template/ Border#LayoutRoot">
+                <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+            </Style>
+            <Style Selector="^ /template/ Border#SelectionIndicator">
+                <Setter Property="Opacity" Value="1" />
+                <Setter Property="RenderTransform" Value="scale(1)" />
+            </Style>
+            <Style Selector="^:pointerover /template/ Border#LayoutRoot">
+                <Setter Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
+            </Style>
+            <Style Selector="^:pressed /template/ Border#LayoutRoot">
+                <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+            </Style>
+        </Style>
+
+        <Style Selector="^:disabled /template/ Border#LayoutRoot">
+            <Setter Property="Opacity" Value="0.3" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

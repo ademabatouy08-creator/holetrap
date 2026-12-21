@@ -64,6 +64,30 @@ SPDX-License-Identifier: MPL-2.0
             </controls:Card>
 
             <controls:SectionHeader
+                Title="{l:Tr Menu_Fleasion_Mods_Title}"
+                Description="{l:Tr Menu_Fleasion_Mods_Description}" />
+
+            <controls:ToggleOption
+                Header="{l:Tr Menu_Fleasion_Mods_GraySky_Title}"
+                Description="{l:Tr Menu_Fleasion_Mods_GraySky_Description}"
+                IsChecked="{Binding GraySky}" />
+
+            <controls:ToggleOption
+                Header="{l:Tr Menu_Fleasion_Mods_PauseVoxelizer_Title}"
+                Description="{l:Tr Menu_Fleasion_Mods_PauseVoxelizer_Description}"
+                IsChecked="{Binding PauseVoxelizer}" />
+
+            <controls:ToggleOption
+                Header="{l:Tr Menu_Fleasion_Mods_RemoveGrass_Title}"
+                Description="{l:Tr Menu_Fleasion_Mods_RemoveGrass_Description}"
+                IsChecked="{Binding RemoveGrass}" />
+
+            <controls:ToggleOption
+                Header="{l:Tr Menu_Fleasion_Mods_DisableDpiScale_Title}"
+                Description="{l:Tr Menu_Fleasion_Mods_DisableDpiScale_Description}"
+                IsChecked="{Binding DisableDpiScale}" />
+
+            <controls:SectionHeader
                 Title="{l:Tr Menu_Fleasion_CustomFlags_Title}"
                 Description="{l:Tr Menu_Fleasion_CustomFlags_Description}" />
 
@@ -86,6 +110,89 @@ SPDX-License-Identifier: MPL-2.0
                     </Grid>
                     <TextBlock
                         Text="{l:Tr Menu_Fleasion_CustomFlags_Information}"
+                        FontSize="12"
+                        Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                        TextWrapping="Wrap" />
+
+                    <WrapPanel Orientation="Horizontal">
+                        <Button
+                            Margin="0,0,8,8"
+                            Content="{l:Tr Menu_Fleasion_FlagsTransfer_Import}"
+                            Command="{Binding ImportFlagsCommand}" />
+                        <Button
+                            Margin="0,0,8,8"
+                            Content="{l:Tr Menu_Fleasion_FlagsTransfer_Export}"
+                            Command="{Binding ExportFlagsCommand}" />
+                    </WrapPanel>
+                </StackPanel>
+            </controls:Card>
+
+            <controls:SectionHeader
+                Title="{l:Tr Menu_Fleasion_Profiles_Title}"
+                Description="{l:Tr Menu_Fleasion_Profiles_Description}" />
+
+            <controls:Card Padding="16,12">
+                <StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <TextBox
+                            Grid.Column="0"
+                            PlaceholderText="{l:Tr Menu_Fleasion_Profiles_Name_Placeholder}"
+                            Text="{Binding FastFlagProfileName, Mode=TwoWay}" />
+                        <Button
+                            Grid.Column="1"
+                            Content="{l:Tr Menu_Fleasion_Profiles_Save}"
+                            Command="{Binding SaveFastFlagProfileCommand}" />
+                    </Grid>
+
+                    <ComboBox
+                        HorizontalAlignment="Stretch"
+                        ItemsSource="{Binding FastFlagProfileNames}"
+                        SelectedItem="{Binding SelectedFastFlagProfile, Mode=TwoWay}" />
+
+                    <CheckBox
+                        Content="{l:Tr Menu_Fleasion_Profiles_Replace}"
+                        IsChecked="{Binding ReplaceFlagsOnLoad, Mode=TwoWay}" />
+
+                    <WrapPanel Orientation="Horizontal">
+                        <Button
+                            Margin="0,0,8,8"
+                            Content="{l:Tr Menu_Fleasion_Profiles_Load}"
+                            Command="{Binding LoadFastFlagProfileCommand}" />
+                        <Button
+                            Margin="0,0,8,8"
+                            Content="{l:Tr Menu_Fleasion_Profiles_Delete}"
+                            Command="{Binding DeleteFastFlagProfileCommand}" />
+                    </WrapPanel>
+                </StackPanel>
+            </controls:Card>
+
+            <controls:SectionHeader
+                Title="{l:Tr Menu_Fleasion_CustomFile_Title}"
+                Description="{l:Tr Menu_Fleasion_CustomFile_Description}" />
+
+            <controls:Card Padding="16,12">
+                <StackPanel Spacing="8">
+                    <TextBlock
+                        Text="{Binding CustomFastFlagsPath}"
+                        FontSize="12"
+                        Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                        TextWrapping="Wrap" />
+                    <WrapPanel Orientation="Horizontal">
+                        <Button
+                            Margin="0,0,8,8"
+                            Content="{l:Tr Menu_Fleasion_CustomFile_Open}"
+                            Command="{Binding OpenCustomFastFlagsFolderCommand}" />
+                        <Button
+                            Margin="0,0,8,8"
+                            Content="{l:Tr Menu_Fleasion_CustomFile_Import}"
+                            Command="{Binding ImportCustomFastFlagsFolderCommand}" />
+                        <Button
+                            Margin="0,0,8,8"
+                            Content="{l:Tr Menu_Fleasion_CustomFile_Template}"
+                            Command="{Binding CreateCustomFastFlagTemplateCommand}" />
+                    </WrapPanel>
+                    <TextBlock
+                        Text="{l:Tr Menu_Fleasion_CustomFile_Information}"
                         FontSize="12"
                         Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                         TextWrapping="Wrap" />
@@ -177,6 +284,36 @@ SPDX-License-Identifier: MPL-2.0
             </WrapPanel>
 
             <controls:SectionHeader
+                Title="{l:Tr Menu_Fleasion_CustomMod_Title}"
+                Description="{l:Tr Menu_Fleasion_CustomMod_Description}" />
+
+            <controls:Card Padding="16,12">
+                <StackPanel Spacing="8">
+                    <TextBox
+                        PlaceholderText="{l:Tr Menu_Fleasion_CustomMod_Name_Placeholder}"
+                        Text="{Binding CustomModificationName, Mode=TwoWay}" />
+                    <TextBox
+                        PlaceholderText="{l:Tr Menu_Fleasion_CustomMod_Target_Placeholder}"
+                        Text="{Binding CustomModificationTarget, Mode=TwoWay}" />
+                    <TextBlock
+                        Text="{Binding CustomModificationSource}"
+                        FontSize="12"
+                        Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                        TextTrimming="CharacterEllipsis" />
+                    <WrapPanel Orientation="Horizontal">
+                        <Button
+                            Margin="0,0,8,8"
+                            Content="{l:Tr Menu_Fleasion_CustomMod_Source}"
+                            Command="{Binding ChooseCustomModificationSourceCommand}" />
+                        <Button
+                            Margin="0,0,8,8"
+                            Content="{l:Tr Menu_Fleasion_CustomMod_Add}"
+                            Command="{Binding AddCustomModificationCommand}" />
+                    </WrapPanel>
+                </StackPanel>
+            </controls:Card>
+
+            <controls:SectionHeader
                 Title="{l:Tr Menu_Fleasion_Sky_Title}"
                 Description="{l:Tr Menu_Fleasion_Sky_Description}" />
 
@@ -211,6 +348,38 @@ SPDX-License-Identifier: MPL-2.0
                     Command="{Binding RemoveFontCommand}"
                     IsVisible="{Binding HasCustomFont}" />
             </WrapPanel>
+
+            <controls:SectionHeader
+                Title="{l:Tr Menu_Fleasion_Join_Title}"
+                Description="{l:Tr Menu_Fleasion_Join_Description}" />
+
+            <controls:Card Padding="16,12">
+                <StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <TextBox
+                            Grid.Column="0"
+                            PlaceholderText="{l:Tr Menu_Fleasion_Join_Place_Placeholder}"
+                            Text="{Binding JoinPlaceId, Mode=TwoWay}" />
+                        <TextBox
+                            Grid.Column="1"
+                            PlaceholderText="{l:Tr Menu_Fleasion_Join_Job_Placeholder}"
+                            Text="{Binding JoinJobId, Mode=TwoWay}" />
+                    </Grid>
+                    <Button
+                        HorizontalAlignment="Left"
+                        Content="{l:Tr Menu_Fleasion_Join_Button}"
+                        Command="{Binding JoinGameCommand}" />
+                </StackPanel>
+            </controls:Card>
+
+            <controls:SectionHeader
+                Title="{l:Tr Menu_Fleasion_Cache_Title}"
+                Description="{l:Tr Menu_Fleasion_Cache_Description}" />
+
+            <Button
+                HorizontalAlignment="Left"
+                Content="{l:Tr Menu_Fleasion_Cache_Clear}"
+                Command="{Binding ClearCacheCommand}" />
 
             <controls:SectionHeader
                 Title="{l:Tr Menu_Fleasion_Backup_Title}"

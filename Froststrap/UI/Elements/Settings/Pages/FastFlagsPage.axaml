@@ -1,4 +1,4 @@
-<!--
+﻿<!--
 SPDX-FileCopyrightText: 2026 Froststrap
 
 SPDX-License-Identifier: MPL-2.0
@@ -69,6 +69,67 @@ SPDX-License-Identifier: MPL-2.0
                 FontSize="12"
                 Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                 TextWrapping="Wrap" />
+
+            <controls:SectionHeader
+                Title="Masterstrap FFlags"
+                Description="Browse Masterstrap flags by category. All premium flags are unlocked and free."
+                Margin="0,12,0,4" />
+
+            <Grid ColumnDefinitions="200,*" ColumnSpacing="8" Margin="0,0,0,8">
+                <ComboBox
+                    Grid.Column="0"
+                    HorizontalAlignment="Stretch"
+                    ItemsSource="{Binding CatalogCategoryOptions, Mode=OneTime}"
+                    SelectedItem="{Binding SelectedCatalogCategory, Mode=TwoWay}" />
+                <TextBox
+                    Grid.Column="1"
+                    PlaceholderText="Search flags..."
+                    Text="{Binding CatalogSearch, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            </Grid>
+
+            <TextBlock
+                Margin="0,0,0,8"
+                Text="{Binding CatalogSummary}"
+                FontSize="12"
+                Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                TextWrapping="Wrap" />
+
+            <ItemsControl ItemsSource="{Binding FilteredCatalogFlags}" Margin="0,0,0,8">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:CatalogFlagItem">
+                        <Border
+                            Margin="0,0,0,6"
+                            Padding="12,8"
+                            CornerRadius="8"
+                            Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                <StackPanel Grid.Column="0" Spacing="2">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <TextBlock Text="{Binding Key}" FontWeight="SemiBold" />
+                                        <TextBlock
+                                            Text="{Binding Badge}"
+                                            FontSize="11"
+                                            VerticalAlignment="Center"
+                                            Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+                                    </StackPanel>
+                                    <TextBlock
+                                        Text="{Binding Description}"
+                                        FontSize="12"
+                                        Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                        TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding Category}" FontSize="11" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                    <TextBox Width="150" Text="{Binding Value, Mode=TwoWay}" />
+                                    <ToggleSwitch IsChecked="{Binding IsActive, Mode=TwoWay}" OnContent="ON" OffContent="OFF" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
 
             <controls:ToggleOption
                 x:Name="ManagerEnabled"

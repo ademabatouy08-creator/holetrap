@@ -1,4 +1,4 @@
-<!--
+﻿<!--
 SPDX-FileCopyrightText: 2026 HoleStrap
 
 SPDX-License-Identifier: MPL-2.0
@@ -244,6 +244,172 @@ SPDX-License-Identifier: MPL-2.0
                     SelectedItem="{Binding SelectedTextureQuality, Mode=TwoWay}"
                     Classes="enum" />
             </controls:OptionControl>
+
+            <controls:SectionHeader
+                Title="Masterstrap FastFlag Settings"
+                Description="Advanced FFlag presets ported from Masterstrap. Every premium option is unlocked and free."
+                Margin="0,12,0,4" />
+
+            <controls:SectionHeader
+                Title="System (CPU &amp; Threads)"
+                Margin="0,8,0,4" />
+
+            <controls:OptionControl
+                Header="Logical Processors"
+                Description="Force the number of logical processors used by the runtime.">
+                <ComboBox
+                    MinWidth="200"
+                    ItemsSource="{Binding ProcessorOptions, Mode=OneTime}"
+                    SelectedItem="{Binding SelectedProcessorCount, Mode=TwoWay}" />
+            </controls:OptionControl>
+
+            <controls:OptionControl
+                Header="Async Threads"
+                Description="Minimum number of async task scheduler threads.">
+                <ComboBox
+                    MinWidth="200"
+                    ItemsSource="{Binding AsyncThreadOptions, Mode=OneTime}"
+                    SelectedItem="{Binding SelectedAsyncThreads, Mode=TwoWay}" />
+            </controls:OptionControl>
+
+            <controls:ToggleOption
+                Header="Hyper-Threading diagnostics"
+                Description="Enable render threading diagnostics flags."
+                IsChecked="{Binding HyperThreading}" />
+            <controls:ToggleOption
+                Header="Avoid Sleep"
+                Description="Stop the task scheduler from sleeping between ticks."
+                IsChecked="{Binding AvoidSleep}" />
+            <controls:ToggleOption
+                Header="Optimize CFrame Updates"
+                Description="Enable the optimized CFrame update paths."
+                IsChecked="{Binding OptimizeCFrame}" />
+            <controls:ToggleOption
+                Header="Memory Probing"
+                Description="Enable the memory probing performance control curve."
+                IsChecked="{Binding MemoryProbing}" />
+
+            <controls:SectionHeader
+                Title="Framerate &amp; Display"
+                Margin="0,8,0,4" />
+
+            <controls:OptionControl
+                Header="Roblox Resolution"
+                Description="Preferred Roblox window resolution (stored preference).">
+                <ComboBox
+                    MinWidth="200"
+                    ItemsSource="{Binding RobloxResolutionOptions, Mode=OneTime}"
+                    SelectedItem="{Binding SelectedRobloxResolution, Mode=TwoWay}" />
+            </controls:OptionControl>
+
+            <controls:OptionControl
+                Header="Dynamic Resolution"
+                Description="Lower the internal dynamic resolution target to gain FPS.">
+                <ComboBox
+                    MinWidth="200"
+                    ItemsSource="{Binding DynamicResolutionOptions, Mode=OneTime}"
+                    SelectedItem="{Binding SelectedDynamicResolution, Mode=TwoWay}" />
+            </controls:OptionControl>
+
+            <controls:SectionHeader
+                Title="Rendering"
+                Margin="0,8,0,4" />
+
+            <controls:OptionControl
+                Header="Lighting Technology"
+                Description="Force a Roblox lighting technology.">
+                <ComboBox
+                    MinWidth="200"
+                    ItemsSource="{Binding LightingOptions, Mode=OneTime}"
+                    SelectedItem="{Binding SelectedLighting, Mode=TwoWay}" />
+            </controls:OptionControl>
+
+            <controls:OptionControl
+                Header="Render API"
+                Description="Choose the graphics backend (Direct3D 11, Vulkan or OpenGL).">
+                <ComboBox
+                    MinWidth="200"
+                    ItemsSource="{Binding RenderApiOptions, Mode=OneTime}"
+                    SelectedItem="{Binding SelectedRenderApi, Mode=TwoWay}" />
+            </controls:OptionControl>
+
+            <controls:ToggleOption Header="Disable Shadows" Description="Disable shadow rendering." IsChecked="{Binding DisableShadows}" />
+            <controls:ToggleOption Header="Disable Post-Processing Effects" Description="Disable post FX (bloom, depth of field...)." IsChecked="{Binding DisablePostFx}" />
+            <controls:ToggleOption Header="Disable Terrain Textures" Description="Disable terrain texture arrays." IsChecked="{Binding DisableTerrain}" />
+            <controls:ToggleOption Header="Enable Gray Sky" Description="Render a flat gray sky." IsChecked="{Binding EnableGraySky}" />
+            <controls:ToggleOption Header="Disable DPI Scaling" Description="Disable DPI scaling to keep rendering resolution sharp." IsChecked="{Binding DisableDpiScaling}" />
+            <controls:ToggleOption Header="Low Poly Meshes" Description="Disable CSG level-of-detail switching distances." IsChecked="{Binding LowPolyMeshes}" />
+
+            <controls:SectionHeader
+                Title="Network"
+                Margin="0,8,0,4" />
+
+            <controls:ToggleOption Header="Less Lag" Description="Increase bandwidth manager sender rates." IsChecked="{Binding LessLag}" />
+            <controls:ToggleOption Header="No Payload Limit" Description="Remove replication payload limits." IsChecked="{Binding NoPayloadLimit}" />
+            <controls:ToggleOption Header="Large Replicator" Description="Enable the large replicator serializer." IsChecked="{Binding LargeReplicator}" />
+            <controls:ToggleOption Header="Better Packet Processing" Description="Process packets with minimal delay." IsChecked="{Binding BetterPacket}" />
+            <controls:ToggleOption Header="Ping Boost" Description="High priority network mode for Roblox (stored preference)." IsChecked="{Binding PingBoost}" />
+            <controls:ToggleOption Header="Active QoS &amp; NIC Gaming Mode" Description="DSCP QoS optimization preference." IsChecked="{Binding DscpQos}" />
+
+            <controls:SectionHeader
+                Title="Telemetry &amp; Privacy"
+                Margin="0,8,0,4" />
+
+            <controls:ToggleOption Header="Disable Telemetry" Description="Disable Roblox telemetry endpoints and events." IsChecked="{Binding DisableTelemetry}" />
+            <controls:ToggleOption Header="Disable Ads" Description="Disable sponsored ads and tiles." IsChecked="{Binding DisableAds}" />
+            <controls:ToggleOption Header="Block Tencent" Description="Block Tencent policy authentication paths." IsChecked="{Binding BlockTencent}" />
+
+            <controls:SectionHeader
+                Title="UI Tweaks"
+                Margin="0,8,0,4" />
+
+            <controls:ToggleOption Header="Remove GUI Blur" Description="Disable Roblox GUI background blur." IsChecked="{Binding NoGuiBlur}" />
+            <controls:ToggleOption Header="Unlimited Camera Zoom" Description="Remove the maximum camera zoom distance." IsChecked="{Binding UnlimitedZoom}" />
+            <controls:ToggleOption Header="Custom Disconnect Message" Description="Disable reconnect and show a custom disconnect message." IsChecked="{Binding CustomDisconnect}" />
+            <controls:OptionControl Header="Disconnect Message" Description="Message shown when disconnected.">
+                <TextBox MinWidth="260" Text="{Binding CustomDisconnectText, Mode=TwoWay}" />
+            </controls:OptionControl>
+
+            <controls:SectionHeader
+                Title="Optimizer Toolbox"
+                Description="Extra optimizations from Masterstrap, unlocked for everyone."
+                Margin="0,8,0,4" />
+
+            <controls:ToggleOption Header="Bigger Cache" Description="Increase file, HTTP and memory cache sizes." IsChecked="{Binding BiggerCache}" />
+            <controls:ToggleOption Header="Preload Assets" Description="Preload meshes, textures, fonts and assets." IsChecked="{Binding Preload}" />
+            <controls:ToggleOption Header="Faster Loading" Description="Preload content and clear cacheable providers on launch." IsChecked="{Binding FasterLoading}" />
+            <controls:ToggleOption Header="No Layered Clothing" Description="Disable layered clothing cage deformation." IsChecked="{Binding NoLayeredClothing}" />
+            <controls:ToggleOption Header="Remove Particles" Description="Disable legacy particles and emission bias." IsChecked="{Binding RemoveParticles}" />
+            <controls:ToggleOption Header="Minimal Rendering" Description="Disable post FX, terrain textures and OTA materials." IsChecked="{Binding MinimalRendering}" />
+            <controls:ToggleOption Header="Faster Speed Physics" Description="Adaptive physics timestep optimizations." IsChecked="{Binding FasterSpeedPhysics}" />
+            <controls:ToggleOption Header="Player Names Setting" Description="Enable the in-game player names setting." IsChecked="{Binding PlayerNames}" />
+
+            <controls:OptionControl
+                Header="Texture Skipping"
+                Description="Skip texture mips to save memory and GPU time.">
+                <ComboBox
+                    MinWidth="200"
+                    ItemsSource="{Binding TextureSkippingOptions, Mode=OneTime}"
+                    SelectedItem="{Binding SelectedTextureSkipping, Mode=TwoWay}" />
+            </controls:OptionControl>
+
+            <controls:SectionHeader
+                Title="Game FFlag Presets"
+                Description="Ported Masterstrap per-game and all-game FFlag presets."
+                Margin="0,12,0,4" />
+
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,0,0,8">
+                <ComboBox
+                    Grid.Column="0"
+                    HorizontalAlignment="Stretch"
+                    ItemsSource="{Binding GamePresets, Mode=OneTime}"
+                    SelectedItem="{Binding SelectedGamePreset, Mode=TwoWay}" />
+                <Button
+                    Grid.Column="1"
+                    Classes="accent"
+                    Content="Apply Game Preset"
+                    Command="{Binding ApplyGamePresetCommand}" />
+            </Grid>
 
             <controls:SectionHeader
                 Title="{l:Tr Menu_Performance_Other_Title}"

@@ -1,0 +1,55 @@
+<!--
+SPDX-FileCopyrightText: 2026 HoleStrap
+
+SPDX-License-Identifier: MPL-2.0
+-->
+
+<UserControl
+    x:Class="Froststrap.UI.Elements.Settings.Pages.OptimizerPage"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Froststrap.UI.Elements.Controls"
+    xmlns:l="using:Froststrap.UI.Localisation"
+    xmlns:vm="using:Froststrap.UI.ViewModels.Settings"
+    x:DataType="vm:OptimizerViewModel">
+    <ScrollViewer
+        Grid.Row="1"
+        VerticalScrollBarVisibility="Hidden"
+        IsScrollInertiaEnabled="True">
+        <StackPanel Margin="14,10">
+            <controls:SectionHeader
+                Title="{l:Tr Menu_Optimizer_Title}"
+                Description="{l:Tr Menu_Optimizer_Description}"
+                Margin="0,4,0,4" />
+
+            <controls:ToggleOption
+                Header="{l:Tr Menu_PerformanceMode_Title}"
+                Description="{l:Tr Menu_PerformanceMode_Description}"
+                IsChecked="{Binding Enabled, Mode=TwoWay}" />
+
+            <WrapPanel Orientation="Horizontal" Margin="0,8,0,0">
+                <Button
+                    Margin="0,0,8,8"
+                    Classes="accent"
+                    Content="{l:Tr Menu_Optimizer_Enable}"
+                    Command="{Binding EnableCommand}" />
+                <Button
+                    Margin="0,0,8,8"
+                    Content="{l:Tr Menu_Optimizer_Disable}"
+                    Command="{Binding DisableCommand}" />
+            </WrapPanel>
+
+            <TextBlock
+                Text="{Binding StatusText}"
+                FontSize="12"
+                FontWeight="SemiBold"
+                TextWrapping="Wrap"
+                Margin="0,4,0,0" />
+
+            <controls:SectionHeader
+                Title="{l:Tr Menu_Optimizer_Details_Title}"
+                Description="{l:Tr Menu_Optimizer_Details_Description}"
+                Margin="0,16,0,4" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

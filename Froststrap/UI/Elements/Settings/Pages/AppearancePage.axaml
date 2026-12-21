@@ -208,6 +208,11 @@ SPDX-License-Identifier: MPL-2.0
             </controls:CardExpander>
 
             <controls:ToggleOption
+                Header="{l:Tr Menu_Appearance_LegacyUi_Title}"
+                Description="{l:Tr Menu_Appearance_LegacyUi_Description}"
+                IsChecked="{Binding LegacyUi}" />
+
+            <controls:ToggleOption
                 Header="{l:Tr Menu_Deployment_DisableAnimations_Title}"
                 Description="{l:Tr Menu_Deployment_DisableAnimations_Description}"
                 IsChecked="{Binding DisableAnimations}" />

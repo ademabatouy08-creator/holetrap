@@ -23,6 +23,8 @@ namespace Froststrap.Models.Persistable
 
         public bool QuickPlayListLayout { get; set; }
 
+        public bool NewUiMigrationDone { get; set; }
+
         public string? LastMigratedVersion { get; set; }
 
         public string? PendingUpdateVersion { get; set; }

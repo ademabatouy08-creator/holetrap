@@ -15,6 +15,7 @@ using Avalonia.Controls.Notifications;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
 using Avalonia.Input;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using FluentAvalonia.UI.Controls;
@@ -95,6 +96,11 @@ internal sealed partial class MainWindow : Base.AvaloniaWindow, ILanguageAware, 
     {
         Instance = this;
         InitializeComponent();
+        if (!App.Settings.Prop.LegacyUi)
+        {
+            TransparencyLevelHint = [WindowTransparencyLevel.AcrylicBlur, WindowTransparencyLevel.Blur, WindowTransparencyLevel.Transparent];
+            Background = Brushes.Transparent;
+        }
         LanguageObservers.Track(this);
 #if DEBUG
         AddHandler(KeyDownEvent, OnPreviewKeyDown, Avalonia.Interactivity.RoutingStrategies.Tunnel);
@@ -144,6 +150,8 @@ internal sealed partial class MainWindow : Base.AvaloniaWindow, ILanguageAware, 
 
         _viewModel.PropertyChanged += OnViewModelPropertyChanged;
 
+        ApplyUiMode();
+
         this.Closing += MainWindow_Closing;
         this.Closed += MainWindow_Closed;
 
@@ -160,7 +168,7 @@ internal sealed partial class MainWindow : Base.AvaloniaWindow, ILanguageAware, 
     private static List<string> GetPrewarmPages()
     {
         // the mod generator isn't prewarmed: its glyph previews cost ~30MB and are only built while it's on screen anyway
-        List<string> pages = ["integrations", "appearance", "fastflags", "performance", "mods", "shortcuts"];
+        List<string> pages = ["home", "integrations", "appearance", "fastflags", "performance", "optimizer", "shaders", "gameflags", "mods", "shortcuts"];
 
         if (UI.ViewModels.GlobalViewModel.HasClientSettingsPage)
             pages.Add("linuxsettings");
@@ -284,9 +292,69 @@ internal sealed partial class MainWindow : Base.AvaloniaWindow, ILanguageAware, 
         rootGrid.Children.Add(overlay);
     }
 
+    public void ApplyUiMode()
+    {
+        _viewModel?.RefreshUiMode();
+
+        if (this.FindControl<FANavigationView>("NavView") is not { } navView)
+            return;
+
+        bool legacy = App.Settings.Prop.LegacyUi;
+
+        if (legacy)
+        {
+            if (this.TryFindResource("LegacyNavTheme", out var navTheme) && navTheme is ControlTheme navThemeValue)
+                navView.Theme = navThemeValue;
+
+            if (this.TryFindResource("LegacyNavItemTheme", out var itemTheme) && itemTheme is ControlTheme itemThemeValue)
+            {
+                foreach (var item in navView.MenuItems)
+                {
+                    if (item is Control itemControl)
+                        itemControl.Theme = itemThemeValue;
+                }
+            }
+
+            navView.IsPaneOpen = true;
+            navView.Background = this.TryFindResource("ControlFillColorDefaultBrush", out var legacyNavBackground)
+                && legacyNavBackground is IBrush legacyNavBrush
+                    ? legacyNavBrush
+                    : Brushes.Transparent;
+
+            FontFamily = new Avalonia.Media.FontFamily("fonts:Inter#Inter");
+            TransparencyLevelHint = [WindowTransparencyLevel.None];
+            ClearValue(BackgroundProperty);
+        }
+        else
+        {
+            navView.ClearValue(ThemeProperty);
+
+            foreach (var item in navView.MenuItems)
+            {
+                if (item is Control itemControl)
+                    itemControl.ClearValue(ThemeProperty);
+            }
+
+            navView.Background = Brushes.Transparent;
+
+            FontFamily = this.TryFindResource("HsBodyFont", out var bodyFont) && bodyFont is Avalonia.Media.FontFamily bodyFontValue
+                ? bodyFontValue
+                : Avalonia.Media.FontFamily.Default;
+            TransparencyLevelHint = [WindowTransparencyLevel.AcrylicBlur, WindowTransparencyLevel.Blur, WindowTransparencyLevel.Transparent];
+            Background = Brushes.Transparent;
+        }
+    }
+
     protected override async void OnOpened(EventArgs e)
     {
         base.OnOpened(e);
+
+        if (!App.Settings.Prop.LegacyUi)
+        {
+            TransparencyLevelHint = [WindowTransparencyLevel.AcrylicBlur, WindowTransparencyLevel.Blur, WindowTransparencyLevel.Transparent];
+            Background = Brushes.Transparent;
+            App.Logger.Debug($"MainWindow transparency: {ActualTransparencyLevel}");
+        }
 
         NotificationManager = new WindowNotificationManager(TopLevel.GetTopLevel(this))
         {
@@ -363,6 +431,7 @@ internal sealed partial class MainWindow : Base.AvaloniaWindow, ILanguageAware, 
     {
         return pageTag switch
         {
+            "home" => () => _viewModel?.NavigateToHomeCommand.Execute(null),
             "integrations" => () => _viewModel?.NavigateToIntegrationsCommand.Execute(null),
             "bootstrapper" => () => _viewModel?.NavigateToBootstrapperCommand.Execute(null),
             "linuxsettings" => () => _viewModel?.NavigateToLinuxSettingsCommand.Execute(null),
@@ -375,12 +444,17 @@ internal sealed partial class MainWindow : Base.AvaloniaWindow, ILanguageAware, 
             "quickplay" => () => _viewModel?.NavigateToQuickPlayCommand.Execute(null),
             "channels" => () => _viewModel?.NavigateToChannelsCommand.Execute(null),
             "fleasion" => () => _viewModel?.NavigateToFleasionCommand.Execute(null),
+            "optimizer" => () => _viewModel?.NavigateToOptimizerCommand.Execute(null),
+            "shaders" => () => _viewModel?.NavigateToShadersCommand.Execute(null),
+            "gameflags" => () => _viewModel?.NavigateToGameFlagsCommand.Execute(null),
+            "console" => () => _viewModel?.NavigateToConsoleCommand.Execute(null),
             _ => null
         };
     }
 
     private readonly Dictionary<string, (Func<string> Title, LucideIconNames Icon)> _pageInfo = new()
     {
+        ["home"] = (() => Strings.Menu_Home_Title, LucideIconNames.LayoutDashboard),
         ["integrations"] = (() => Strings.Menu_Integrations_Title, LucideIconNames.Plus),
         ["bootstrapper"] = (() => Strings.Menu_Bootstrapper_Title, LucideIconNames.Play),
         ["linuxsettings"] = (() => Strings.Menu_LinuxSettings_Title, LucideIconNames.Settings),
@@ -391,7 +465,11 @@ internal sealed partial class MainWindow : Base.AvaloniaWindow, ILanguageAware, 
         ["globalsettings"] = (() => Strings.Menu_GlobalSettings_Title, LucideIconNames.PenLine),
         ["shortcuts"] = (() => Strings.Common_Shortcuts, LucideIconNames.Link2),
         ["channels"] = (() => Strings.Common_Deployment, LucideIconNames.HardDriveUpload),
-        ["fleasion"] = (() => Strings.Menu_Fleasion_Title, LucideIconNames.WandSparkles)
+        ["fleasion"] = (() => Strings.Menu_Fleasion_Title, LucideIconNames.WandSparkles),
+        ["optimizer"] = (() => Strings.Menu_Optimizer_Title, LucideIconNames.Wrench),
+        ["shaders"] = (() => Strings.Menu_Shaders_Title, LucideIconNames.WandSparkles),
+        ["gameflags"] = (() => Strings.Menu_GameFlags_Title, LucideIconNames.Gamepad2),
+        ["console"] = (() => Strings.Menu_Console_Title, LucideIconNames.Terminal)
     };
 
     [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "Deliberate: page views are long-lived UI objects owned by the page host")]
@@ -559,11 +637,16 @@ internal sealed partial class MainWindow : Base.AvaloniaWindow, ILanguageAware, 
 
     private static Control? ResolveViewForViewModel(object viewModel) => viewModel switch
     {
+        HomeViewModel => new HomePage(),
         IntegrationsViewModel => new IntegrationsPage(),
         BootstrapperViewModel => new BootstrapperPage(),
         LinuxSettingsViewModel => new LinuxSettingsPage(),
         ModsPresetsViewModel => new ModsPresetsPage(),
         PerformanceViewModel => new PerformancePage(),
+        OptimizerViewModel => new OptimizerPage(),
+        ShadersViewModel => new ShadersPage(),
+        GameFlagsViewModel => new GameFlagsPage(),
+        ConsoleViewModel => new ConsolePage(),
         FastFlagsViewModel => new FastFlagsPage(),
         AppearanceViewModel => new AppearancePage(),
         GlobalSettingsViewModel => new GlobalSettingsPage(),

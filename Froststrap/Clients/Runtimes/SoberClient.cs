@@ -59,6 +59,13 @@ internal sealed class SoberClient(
 
     public override async Task<InstallResult> EnsureInstalledAsync(IInstallReporter reporter)
     {
+        // Fast path: Sober files are already on disk, skip the extra flatpak subprocess checks.
+        if (IsInstalled())
+        {
+            App.Logger.Info("Sober is already installed.");
+            return new InstallResult { Success = true };
+        }
+
         reporter.SetStatus(Strings.Bootstrapper_Status_CheckingFlatpak);
 
         try
@@ -103,10 +110,45 @@ internal sealed class SoberClient(
         return new InstallResult { Success = true };
     }
 
+    private static readonly TimeSpan UpdateCheckInterval = TimeSpan.FromHours(6);
+
+    private static string UpdateMarkerPath => Path.Combine(Paths.Cache, "SoberUpdateCheck");
+
+    private static bool WasUpdateCheckedRecently()
+    {
+        try
+        {
+            return File.Exists(UpdateMarkerPath)
+                && DateTime.UtcNow - File.GetLastWriteTimeUtc(UpdateMarkerPath) < UpdateCheckInterval;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static void MarkUpdateChecked()
+    {
+        try
+        {
+            Directory.CreateDirectory(Paths.Cache);
+            File.WriteAllText(UpdateMarkerPath, DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture));
+        }
+        catch
+        {
+        }
+    }
+
     public override async Task UpdateAsync(IInstallReporter reporter, CancellationToken cancellationToken = default)
     {
         if (!App.Settings.Prop.AutomaticallyUpdateSober)
             return;
+
+        if (WasUpdateCheckedRecently())
+        {
+            App.Logger.Debug("Skipping Sober update check (already checked recently).");
+            return;
+        }
 
         reporter.SetStatus(Strings.Bootstrapper_Status_UpdatingSober);
         reporter.SetProgress(0);
@@ -118,6 +160,7 @@ internal sealed class SoberClient(
         finally
         {
             reporter.ClearProgress();
+            MarkUpdateChecked();
         }
     }
 

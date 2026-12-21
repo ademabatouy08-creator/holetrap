@@ -23,7 +23,7 @@ pub fn main() {
 
     std::fs::create_dir_all(path::dist()).unwrap();
 
-    let entry = desktop_entry(&version);
+    let entry = desktop_entry();
     let mut desktop_file = File::create(desktop.clone()).unwrap();
     desktop_file.write_all(entry.as_bytes()).unwrap();
 
@@ -35,8 +35,8 @@ pub fn main() {
     build_nfpm(dotnet_publish_artifacts(), version, desktop, icon);
 }
 
-fn desktop_entry(version: &str) -> String {
-    format!(include_str!("../../../resource/froststrap.desktop"), version)
+fn desktop_entry() -> String {
+    include_str!("../../../resource/froststrap.desktop").to_string()
 }
 
 fn build_nfpm(output_dir: PathBuf, version: String, desktop: PathBuf, icon: PathBuf) {

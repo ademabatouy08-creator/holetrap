@@ -1,0 +1,154 @@
+<!--
+SPDX-FileCopyrightText: 2026 HoleStrap
+
+SPDX-License-Identifier: MPL-2.0
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:Froststrap.UI.Elements.Controls"
+        xmlns:ui="using:FluentAvalonia.UI.Controls">
+
+    <!-- Console design language: rounded obsidian panels, violet/cyan light, bold display type. -->
+
+    <Style Selector="TextBlock.display">
+        <Setter Property="FontFamily" Value="{DynamicResource HsDisplayFont}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="LetterSpacing" Value="1.2" />
+    </Style>
+
+    <Style Selector="TextBlock.kicker">
+        <Setter Property="FontFamily" Value="{DynamicResource HsDisplayFont}" />
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="LetterSpacing" Value="2.2" />
+        <Setter Property="Foreground" Value="{DynamicResource HsCyanBrush}" />
+    </Style>
+
+    <Style Selector="Border.consolePanel">
+        <Setter Property="Background" Value="{DynamicResource HsPanelBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource HsStrokeBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="18" />
+        <Setter Property="BoxShadow" Value="0 14 34 0 #55000000" />
+    </Style>
+
+    <Style Selector="Border.consoleHero">
+        <Setter Property="Background" Value="{DynamicResource HsHeroBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource HsStrokeAccentBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="24" />
+        <Setter Property="ClipToBounds" Value="True" />
+        <Setter Property="BoxShadow" Value="0 18 44 0 #66000000" />
+    </Style>
+
+    <Style Selector="Button.accent">
+        <Setter Property="Background" Value="{DynamicResource HsGradientBrush}" />
+        <Setter Property="Foreground" Value="#FF0D0D0D" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="Button.accent:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource HsGradientBrush}" />
+        <Setter Property="Foreground" Value="#FF0D0D0D" />
+        <Setter Property="Opacity" Value="0.9" />
+    </Style>
+    <Style Selector="Button.accent:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource HsGradientBrush}" />
+        <Setter Property="Foreground" Value="#FF0D0D0D" />
+        <Setter Property="Opacity" Value="0.8" />
+    </Style>
+
+    <Style Selector="Button.ghost">
+        <Setter Property="Background" Value="#1CFFFFFF" />
+        <Setter Property="BorderBrush" Value="{DynamicResource HsStrokeBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{DynamicResource HsTextBrush}" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <Style Selector="Button.soft">
+        <Setter Property="Background" Value="#22FFFFFF" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource HsTextBrush}" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <Style Selector="Border.chip">
+        <Setter Property="Background" Value="#18FFFFFF" />
+        <Setter Property="BorderBrush" Value="{DynamicResource HsStrokeBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="12,7" />
+    </Style>
+    <Style Selector="Border.chip.active">
+        <Setter Property="Background" Value="#26FFFFFF" />
+        <Setter Property="BorderBrush" Value="#99FFFFFF" />
+    </Style>
+
+    <Style Selector="Button.navTile">
+        <Setter Property="Background" Value="#66202020" />
+        <Setter Property="BorderBrush" Value="{DynamicResource HsStrokeBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="Padding" Value="16" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.navTile:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="#992C2C2C" />
+        <Setter Property="BorderBrush" Value="{DynamicResource HsAccentBrush}" />
+    </Style>
+    <Style Selector="Button.navTile:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="#99262626" />
+    </Style>
+
+    <Style Selector="Button.gameTile">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+    <Style Selector="Button.gameTile:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.gameTile:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+
+    <Style Selector="controls|Card">
+        <Setter Property="Background" Value="{DynamicResource HsPanelBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource HsStrokeBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="14" />
+    </Style>
+
+    <Style Selector="controls|OptionControl">
+        <Setter Property="Background" Value="#66242424" />
+        <Setter Property="BorderBrush" Value="{DynamicResource HsStrokeBrush}" />
+        <Setter Property="CornerRadius" Value="14" />
+    </Style>
+
+    <Style Selector="controls|CardExpander">
+        <Setter Property="Background" Value="#80202020" />
+        <Setter Property="BorderBrush" Value="{DynamicResource HsStrokeBrush}" />
+    </Style>
+
+    <Style Selector="TabItem">
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="MinHeight" Value="38" />
+        <Setter Property="CornerRadius" Value="10,10,0,0" />
+    </Style>
+
+    <Style Selector="ui|FANavigationViewItem">
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+</Styles>

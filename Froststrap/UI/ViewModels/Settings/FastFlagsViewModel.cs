@@ -4,6 +4,8 @@
 
 using CommunityToolkit.Mvvm.Input;
 using Froststrap.Enums.FlagPresets;
+using Froststrap.FastFlags;
+using System.Collections.ObjectModel;
 using System.Windows.Input;
 
 namespace Froststrap.UI.ViewModels.Settings
@@ -28,14 +30,22 @@ namespace Froststrap.UI.ViewModels.Settings
         Task OpenFastFlagEditorAsync();
     }
 
-    internal class FastFlagsViewModel(
-        IFastFlagsService flagsService,
-        ISettingsService settingsService,
-        IDialogService dialogService) : NotifyPropertyChangedViewModel
+    internal class FastFlagsViewModel : NotifyPropertyChangedViewModel
     {
-        private readonly IFastFlagsService _flagsService = flagsService ?? throw new ArgumentNullException(nameof(flagsService));
-        private readonly ISettingsService _settingsService = settingsService ?? throw new ArgumentNullException(nameof(settingsService));
-        private readonly IDialogService _dialogService = dialogService ?? throw new ArgumentNullException(nameof(dialogService));
+        private readonly IFastFlagsService _flagsService;
+        private readonly ISettingsService _settingsService;
+        private readonly IDialogService _dialogService;
+
+        public FastFlagsViewModel(
+            IFastFlagsService flagsService,
+            ISettingsService settingsService,
+            IDialogService dialogService)
+        {
+            _flagsService = flagsService ?? throw new ArgumentNullException(nameof(flagsService));
+            _settingsService = settingsService ?? throw new ArgumentNullException(nameof(settingsService));
+            _dialogService = dialogService ?? throw new ArgumentNullException(nameof(dialogService));
+            InitializeCatalog();
+        }
 
         private Dictionary<string, object>? _preResetFlags;
         public event EventHandler? RequestPageReloadEvent;
@@ -46,6 +56,90 @@ namespace Froststrap.UI.ViewModels.Settings
                 new DefaultSettingsService(),
                 new DefaultDialogService())
         {
+        }
+
+        // ── Masterstrap flag catalogue (all premium flags unlocked for free) ──
+        public static IReadOnlyList<string> CatalogCategories => MasterFlagCatalog.Categories;
+        public IReadOnlyList<string> CatalogCategoryOptions => MasterFlagCatalog.Categories;
+
+        public ObservableCollection<CatalogFlagItem> CatalogFlags { get; } = [];
+        public ObservableCollection<CatalogFlagItem> FilteredCatalogFlags { get; } = [];
+
+        private void InitializeCatalog()
+        {
+            CatalogFlags.Clear();
+            foreach (var def in MasterFlagCatalog.All)
+                CatalogFlags.Add(new CatalogFlagItem(def));
+            RefreshCatalogFilter();
+        }
+
+        private string _selectedCatalogCategory = MasterFlagCatalog.AllCategory;
+        public string SelectedCatalogCategory
+        {
+            get => _selectedCatalogCategory;
+            set
+            {
+                if (_selectedCatalogCategory == value)
+                    return;
+                _selectedCatalogCategory = string.IsNullOrEmpty(value) ? MasterFlagCatalog.AllCategory : value;
+                OnPropertyChanged();
+                RefreshCatalogFilter();
+            }
+        }
+
+        private string _catalogSearch = string.Empty;
+        public string CatalogSearch
+        {
+            get => _catalogSearch;
+            set
+            {
+                if (_catalogSearch == value)
+                    return;
+                _catalogSearch = value ?? string.Empty;
+                OnPropertyChanged();
+                RefreshCatalogFilter();
+            }
+        }
+
+        public string CatalogSummary =>
+            $"{FilteredCatalogFlags.Count} / {CatalogFlags.Count} flags · {CatalogFlags.Count(f => f.IsPremium)} premium flags unlocked for free";
+
+        public IRelayCommand<string>? _selectCatalogCategoryCommand;
+        public IRelayCommand<string> SelectCatalogCategoryCommand =>
+            _selectCatalogCategoryCommand ??= new RelayCommand<string>(category =>
+            {
+                if (!string.IsNullOrEmpty(category))
+                    SelectedCatalogCategory = category;
+            });
+
+        public void RefreshCatalogFilter()
+        {
+            IEnumerable<CatalogFlagItem> items = CatalogFlags;
+
+            if (!string.Equals(SelectedCatalogCategory, MasterFlagCatalog.AllCategory, StringComparison.OrdinalIgnoreCase))
+                items = items.Where(x => string.Equals(x.Category, SelectedCatalogCategory, StringComparison.OrdinalIgnoreCase));
+
+            if (!string.IsNullOrWhiteSpace(CatalogSearch))
+            {
+                string query = CatalogSearch.Trim();
+                items = items.Where(x =>
+                    x.Key.Contains(query, StringComparison.OrdinalIgnoreCase)
+                    || x.Description.Contains(query, StringComparison.OrdinalIgnoreCase)
+                    || x.Category.Contains(query, StringComparison.OrdinalIgnoreCase));
+            }
+
+            FilteredCatalogFlags.Clear();
+            foreach (var item in items)
+                FilteredCatalogFlags.Add(item);
+
+            OnPropertyChanged(nameof(CatalogSummary));
+        }
+
+        public void RefreshCatalogItems()
+        {
+            foreach (var item in CatalogFlags)
+                item.Refresh();
+            RefreshCatalogFilter();
         }
 
         public ICommand OpenFastFlagEditorCommand => new AsyncRelayCommand(async () =>
@@ -68,6 +162,7 @@ namespace Froststrap.UI.ViewModels.Settings
 
             global::Froststrap.FastFlags.SoberGraphicsPresets.Apply(preset);
             RequestPageReloadEvent?.Invoke(this, EventArgs.Empty);
+            RefreshCatalogItems();
             OnPropertyChanged(string.Empty);
             OnPropertyChanged(nameof(SelectedMSAALevel));
             OnPropertyChanged(nameof(SelectedRenderingMode));
@@ -313,8 +408,71 @@ namespace Froststrap.UI.ViewModels.Settings
                 }
 
                 RequestPageReloadEvent?.Invoke(this, EventArgs.Empty);
+                RefreshCatalogItems();
                 OnPropertyChanged();
             }
+        }
+    }
+
+    internal sealed class CatalogFlagItem : NotifyPropertyChangedViewModel
+    {
+        private readonly MasterFlagDefinition _definition;
+
+        public CatalogFlagItem(MasterFlagDefinition definition)
+        {
+            _definition = definition;
+        }
+
+        public string Key => _definition.Key;
+        public string Category => _definition.Category;
+        public string Description => _definition.Description;
+        public string DefaultValue => _definition.DefaultValue;
+        public bool WasPremium => _definition.WasPremium;
+        public bool IsPremium => _definition.WasPremium;
+        public string Badge => _definition.WasPremium ? "PREMIUM · FREE" : "FREE";
+
+        public bool IsActive
+        {
+            get => App.FastFlags?.GetValue(Key) is not null;
+            set
+            {
+                if (App.FastFlags is null)
+                    return;
+
+                if (value)
+                    App.FastFlags.SetValue(Key, Value);
+                else
+                    App.FastFlags.SetValue(Key, null);
+
+                App.FastFlags.Save();
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(Value));
+            }
+        }
+
+        public string Value
+        {
+            get => App.FastFlags?.GetValue(Key) ?? DefaultValue;
+            set
+            {
+                if (App.FastFlags is null)
+                    return;
+
+                string normalized = (value ?? string.Empty).Trim();
+                if (normalized.Length == 0)
+                    normalized = DefaultValue;
+
+                App.FastFlags.SetValue(Key, normalized);
+                App.FastFlags.Save();
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(IsActive));
+            }
+        }
+
+        public void Refresh()
+        {
+            OnPropertyChanged(nameof(IsActive));
+            OnPropertyChanged(nameof(Value));
         }
     }
 

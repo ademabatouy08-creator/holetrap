@@ -324,31 +324,40 @@ namespace Froststrap.UI.Elements.Base
         }
 
         private static readonly Color DirtyThemeAccent = Color.Parse("#C47B3E");
-        private static readonly Color HoleStrapThemeAccent = Color.Parse("#E8B872");
+        private static readonly Color HoleStrapThemeAccent = Color.Parse("#A3A3A3");
+        private static readonly Color LegacyHoleStrapThemeAccent = Color.Parse("#E8B872");
 
         private static void ApplyAccentColor(FluentAvaloniaTheme faTheme)
         {
             var theme = App.Settings.Prop.Theme.GetFinal();
 
-            if (App.Settings.Prop.AccentColorMode == Enums.AccentColorMode.Custom
+            if (theme == Enums.Theme.HoleStrap)
+                faTheme.CustomAccentColor = App.Settings.Prop.LegacyUi ? LegacyHoleStrapThemeAccent : HoleStrapThemeAccent;
+            else if (App.Settings.Prop.AccentColorMode == Enums.AccentColorMode.Custom
                 && Color.TryParse(App.Settings.Prop.CustomAccentColor, out var customAccent))
                 faTheme.CustomAccentColor = customAccent;
             else if (theme == Enums.Theme.Dirty)
                 faTheme.CustomAccentColor = DirtyThemeAccent;
-            else if (theme == Enums.Theme.HoleStrap)
-                faTheme.CustomAccentColor = HoleStrapThemeAccent;
             else faTheme.CustomAccentColor = null;
         }
 
-        // Colors taken from the HoleStrap logo: dark dirt browns and a warm gold accent.
+        // HoleStrap console theme: monochrome translucent dirty-glass tint over the blurred desktop.
+        // The old UI keeps the original opaque dirt-brown gradient.
         private static IBrush BuildHoleStrapThemeBrush()
         {
-            var stops = new Avalonia.Media.GradientStops
-            {
-                new Avalonia.Media.GradientStop(AdjustForBlur(Color.Parse("#FF0B0908")), 0.0),
-                new Avalonia.Media.GradientStop(AdjustForBlur(Color.Parse("#FF1C1512")), 0.45),
-                new Avalonia.Media.GradientStop(AdjustForBlur(Color.Parse("#FF33251C")), 1.0)
-            };
+            var stops = App.Settings.Prop.LegacyUi
+                ? new Avalonia.Media.GradientStops
+                {
+                    new Avalonia.Media.GradientStop(AdjustForBlur(Color.Parse("#FF0B0908")), 0.0),
+                    new Avalonia.Media.GradientStop(AdjustForBlur(Color.Parse("#FF1C1512")), 0.45),
+                    new Avalonia.Media.GradientStop(AdjustForBlur(Color.Parse("#FF33251C")), 1.0)
+                }
+                : new Avalonia.Media.GradientStops
+                {
+                    new Avalonia.Media.GradientStop(AdjustForBlur(Color.Parse("#B80E0E0E")), 0.0),
+                    new Avalonia.Media.GradientStop(AdjustForBlur(Color.Parse("#A8191919")), 0.45),
+                    new Avalonia.Media.GradientStop(AdjustForBlur(Color.Parse("#9A242424")), 1.0)
+                };
 
             return new LinearGradientBrush
             {

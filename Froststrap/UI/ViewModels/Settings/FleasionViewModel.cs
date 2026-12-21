@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -119,6 +120,120 @@ internal sealed class FleasionViewModel : NotifyPropertyChangedViewModel
     public IAsyncRelayCommand ChooseFontCommand { get; }
     public IRelayCommand RemoveFontCommand { get; }
     public IRelayCommand AddCustomFlagCommand { get; }
+    public IAsyncRelayCommand ImportFlagsCommand { get; }
+    public IAsyncRelayCommand ExportFlagsCommand { get; }
+    public IRelayCommand SaveFastFlagProfileCommand { get; }
+    public IRelayCommand LoadFastFlagProfileCommand { get; }
+    public IRelayCommand DeleteFastFlagProfileCommand { get; }
+    public IRelayCommand ClearCacheCommand { get; }
+    public IRelayCommand JoinGameCommand { get; }
+    public IAsyncRelayCommand ChooseCustomModificationSourceCommand { get; }
+    public IRelayCommand AddCustomModificationCommand { get; }
+    public IRelayCommand OpenCustomFastFlagsFolderCommand { get; }
+    public IRelayCommand ImportCustomFastFlagsFolderCommand { get; }
+    public IRelayCommand CreateCustomFastFlagTemplateCommand { get; }
+
+    public string CustomFastFlagsPath => FleasionService.CustomFastFlagsDirectory;
+
+    public ObservableCollection<string> FastFlagProfileNames { get; } = [];
+
+    private string? _selectedFastFlagProfile;
+    public string? SelectedFastFlagProfile
+    {
+        get => _selectedFastFlagProfile;
+        set => SetProperty(ref _selectedFastFlagProfile, value);
+    }
+
+    private string _fastFlagProfileName = string.Empty;
+    public string FastFlagProfileName
+    {
+        get => _fastFlagProfileName;
+        set => SetProperty(ref _fastFlagProfileName, value);
+    }
+
+    private bool _replaceFlagsOnLoad = true;
+    public bool ReplaceFlagsOnLoad
+    {
+        get => _replaceFlagsOnLoad;
+        set => SetProperty(ref _replaceFlagsOnLoad, value);
+    }
+
+    private string _customModificationName = string.Empty;
+    public string CustomModificationName
+    {
+        get => _customModificationName;
+        set => SetProperty(ref _customModificationName, value);
+    }
+
+    private string _customModificationTarget = string.Empty;
+    public string CustomModificationTarget
+    {
+        get => _customModificationTarget;
+        set => SetProperty(ref _customModificationTarget, value);
+    }
+
+    private string _customModificationSource = string.Empty;
+    public string CustomModificationSource
+    {
+        get => _customModificationSource;
+        set => SetProperty(ref _customModificationSource, value);
+    }
+
+    private string _joinPlaceId = string.Empty;
+    public string JoinPlaceId
+    {
+        get => _joinPlaceId;
+        set => SetProperty(ref _joinPlaceId, value);
+    }
+
+    private string _joinJobId = string.Empty;
+    public string JoinJobId
+    {
+        get => _joinJobId;
+        set => SetProperty(ref _joinJobId, value);
+    }
+
+    public bool GraySky
+    {
+        get => GetFlagPreset("Graphic.GraySky") == "True";
+        set
+        {
+            SetFlagPreset("Graphic.GraySky", value ? "True" : null);
+            OnPropertyChanged();
+        }
+    }
+
+    public bool PauseVoxelizer
+    {
+        get => GetFlagPreset("Rendering.PauseVoxerlizer") == "True";
+        set
+        {
+            SetFlagPreset("Rendering.PauseVoxerlizer", value ? "True" : null);
+            OnPropertyChanged();
+        }
+    }
+
+    public bool RemoveGrass
+    {
+        get => GetFlagPreset("Rendering.RemoveGrass1") == "0"
+            && GetFlagPreset("Rendering.RemoveGrass2") == "0"
+            && GetFlagPreset("Rendering.RemoveGrass3") == "0";
+        set
+        {
+            SetFlagPreset("Rendering.RemoveGrass", value ? "0" : null);
+            OnPropertyChanged();
+        }
+    }
+
+    public bool DisableDpiScale
+    {
+        get => GetFlagPreset("Rendering.DisableScaling") == "True";
+        set
+        {
+            SetFlagPreset("Rendering.DisableScaling", value ? "True" : null);
+            OnPropertyChanged();
+        }
+    }
 
     private string _customFlagName = string.Empty;
     public string CustomFlagName
@@ -169,8 +284,21 @@ internal sealed class FleasionViewModel : NotifyPropertyChangedViewModel
         ChooseFontCommand = new AsyncRelayCommand(ChooseFontAsync);
         RemoveFontCommand = new RelayCommand(RemoveFont);
         AddCustomFlagCommand = new RelayCommand(AddCustomFlag);
+        ImportFlagsCommand = new AsyncRelayCommand(ImportFlagsAsync);
+        ExportFlagsCommand = new AsyncRelayCommand(ExportFlagsAsync);
+        SaveFastFlagProfileCommand = new RelayCommand(SaveFastFlagProfile);
+        LoadFastFlagProfileCommand = new RelayCommand(LoadFastFlagProfile);
+        DeleteFastFlagProfileCommand = new RelayCommand(DeleteFastFlagProfile);
+        ClearCacheCommand = new RelayCommand(ClearCache);
+        JoinGameCommand = new RelayCommand(JoinGame);
+        ChooseCustomModificationSourceCommand = new AsyncRelayCommand(ChooseCustomModificationSourceAsync);
+        AddCustomModificationCommand = new RelayCommand(AddCustomModification);
+        OpenCustomFastFlagsFolderCommand = new RelayCommand(OpenCustomFastFlagsFolder);
+        ImportCustomFastFlagsFolderCommand = new RelayCommand(ImportCustomFastFlagsFolder);
+        CreateCustomFastFlagTemplateCommand = new RelayCommand(CreateCustomFastFlagTemplate);
 
         ReloadRules();
+        ReloadFastFlagProfiles(null);
 
         StatusMessage = IsFleasionDetected
             ? "Fleasion détecté : vous pouvez importer ses FFlags et ses configurations."
@@ -471,6 +599,329 @@ internal sealed class FleasionViewModel : NotifyPropertyChangedViewModel
         FleasionService.RemoveCustomFont();
         NotifyStateChanged();
         StatusMessage = "Police personnalisée retirée.";
+    }
+
+    private static string? GetFlagPreset(string name) => App.FastFlags?.GetPreset(name);
+
+    private static void SetFlagPreset(string name, object? value)
+    {
+        if (App.FastFlags is null)
+            return;
+
+        App.FastFlags.SetPreset(name, value);
+        App.FastFlags.Save();
+    }
+
+    private void NotifyModificationFlagsChanged()
+    {
+        OnPropertyChanged(nameof(GraySky));
+        OnPropertyChanged(nameof(PauseVoxelizer));
+        OnPropertyChanged(nameof(RemoveGrass));
+        OnPropertyChanged(nameof(DisableDpiScale));
+    }
+
+    private void ReloadFastFlagProfiles(string? select)
+    {
+        FastFlagProfileNames.Clear();
+        foreach (string name in FleasionService.ListFastFlagProfiles())
+            FastFlagProfileNames.Add(name);
+
+        SelectedFastFlagProfile = select is not null && FastFlagProfileNames.Contains(select)
+            ? select
+            : FastFlagProfileNames.FirstOrDefault();
+    }
+
+    private void ApplyFastFlags(Dictionary<string, string> flags, bool replace)
+    {
+        if (App.FastFlags is null)
+            return;
+
+        App.FastFlags.suspendUndoSnapshot = true;
+        App.FastFlags.SaveUndoSnapshot();
+        if (replace)
+            App.FastFlags.Prop.Clear();
+        foreach (KeyValuePair<string, string> pair in flags)
+            App.FastFlags.Prop[pair.Key] = pair.Value;
+        App.FastFlags.suspendUndoSnapshot = false;
+        App.FastFlags.Save();
+        NotifyModificationFlagsChanged();
+    }
+
+    private void SaveFastFlagProfile()
+    {
+        if (App.FastFlags is null)
+            return;
+
+        try
+        {
+            string name = FleasionService.NormalizeProfileName(FastFlagProfileName);
+            FleasionService.SaveFastFlagProfile(name, App.FastFlags.Prop);
+            ReloadFastFlagProfiles(name);
+            FastFlagProfileName = string.Empty;
+            StatusMessage = $"Profil FastFlags « {name} » enregistré ({App.FastFlags.Prop.Count} flag(s)).";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Profil impossible à enregistrer : {ex.Message}";
+        }
+    }
+
+    private void LoadFastFlagProfile()
+    {
+        if (string.IsNullOrWhiteSpace(SelectedFastFlagProfile))
+        {
+            StatusMessage = "Choisissez d'abord un profil FastFlags.";
+            return;
+        }
+
+        try
+        {
+            Dictionary<string, string> flags = FleasionService.LoadFastFlagProfile(SelectedFastFlagProfile);
+            ApplyFastFlags(flags, ReplaceFlagsOnLoad);
+            StatusMessage = $"Profil « {SelectedFastFlagProfile} » chargé ({flags.Count} flag(s)).";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Profil impossible à charger : {ex.Message}";
+        }
+    }
+
+    private void DeleteFastFlagProfile()
+    {
+        if (string.IsNullOrWhiteSpace(SelectedFastFlagProfile))
+            return;
+
+        try
+        {
+            string name = SelectedFastFlagProfile;
+            FleasionService.DeleteFastFlagProfile(name);
+            ReloadFastFlagProfiles(null);
+            StatusMessage = $"Profil « {name} » supprimé.";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Profil impossible à supprimer : {ex.Message}";
+        }
+    }
+
+    private async Task ImportFlagsAsync()
+    {
+        Window? window = GetDialogTopLevel();
+        if (window is null) return;
+
+        var files = await window.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Importer des FastFlags",
+            FileTypeFilter = [new FilePickerFileType("JSON") { Patterns = ["*.json"] }],
+            AllowMultiple = false
+        });
+
+        string? path = files.FirstOrDefault()?.TryGetLocalPath();
+        if (string.IsNullOrEmpty(path)) return;
+
+        try
+        {
+            Dictionary<string, string> flags = FleasionService.ParseFastFlagJson(await File.ReadAllTextAsync(path));
+            ApplyFastFlags(flags, ReplaceFlagsOnLoad);
+            StatusMessage = $"{flags.Count} FastFlag(s) importé(s) depuis {Path.GetFileName(path)}.";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Import des FastFlags impossible : {ex.Message}";
+        }
+    }
+
+    private async Task ExportFlagsAsync()
+    {
+        Window? window = GetDialogTopLevel();
+        if (window is null) return;
+
+        var file = await window.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Exporter les FastFlags",
+            SuggestedFileName = "FastFlags.json",
+            FileTypeChoices = [new FilePickerFileType("JSON") { Patterns = ["*.json"] }]
+        });
+
+        string? path = file?.TryGetLocalPath();
+        if (string.IsNullOrEmpty(path)) return;
+
+        try
+        {
+            string json = FleasionService.ExportFastFlagsJson(App.FastFlags?.Prop ?? new Dictionary<string, object>());
+            await File.WriteAllTextAsync(path, json);
+            StatusMessage = $"FastFlags exportés vers {path}.";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Export des FastFlags impossible : {ex.Message}";
+        }
+    }
+
+    private async Task ChooseCustomModificationSourceAsync()
+    {
+        Window? window = GetDialogTopLevel();
+        if (window is null) return;
+
+        var files = await window.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Choisir le fichier source de la modification",
+            FileTypeFilter = [new FilePickerFileType("Tous les fichiers") { Patterns = ["*"] }],
+            AllowMultiple = false
+        });
+
+        string? path = files.FirstOrDefault()?.TryGetLocalPath();
+        if (string.IsNullOrEmpty(path)) return;
+
+        CustomModificationSource = path;
+        if (string.IsNullOrWhiteSpace(CustomModificationName))
+            CustomModificationName = Path.GetFileNameWithoutExtension(path);
+    }
+
+    private void AddCustomModification()
+    {
+        string target = CustomModificationTarget.Trim();
+        string source = CustomModificationSource.Trim();
+
+        if (string.IsNullOrWhiteSpace(target))
+        {
+            StatusMessage = "Entrez le chemin cible dans asset_overlay (ex. content/sounds/oof.ogg).";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(source) || !File.Exists(source))
+        {
+            StatusMessage = "Choisissez un fichier source valide.";
+            return;
+        }
+
+        var rule = new FleasionRule
+        {
+            Name = string.IsNullOrWhiteSpace(CustomModificationName)
+                ? Path.GetFileNameWithoutExtension(source)
+                : CustomModificationName.Trim(),
+            Mode = "local",
+            Type = "profile",
+            Enabled = true,
+            LocalPath = source,
+            Filters = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["target"] = target
+            }
+        };
+
+        List<FleasionRule> rules = FleasionService.LoadRules();
+        rules.Add(rule);
+        FleasionService.SaveRules(rules);
+        Rules.Add(CreateItem(rule));
+        OnPropertyChanged(nameof(HasRules));
+
+        FleasionApplyResult result = FleasionService.ApplyRules([rule]);
+        NotifyStateChanged();
+        StatusMessage = result.Error is not null
+            ? result.Error
+            : result.RulesApplied > 0
+                ? $"Modification « {rule.Name} » appliquée dans asset_overlay."
+                : "Modification ajoutée, mais rien n'a été copié (vérifiez le chemin cible).";
+
+        CustomModificationName = string.Empty;
+        CustomModificationTarget = string.Empty;
+        CustomModificationSource = string.Empty;
+    }
+
+    private void ClearCache()
+    {
+        try
+        {
+            if (App.Clients.Player.Processes.IsRunning())
+            {
+                StatusMessage = "Fermez Roblox avant de vider le cache.";
+                return;
+            }
+        }
+        catch
+        {
+            // Process detection is best effort; the file delete below reports real errors.
+        }
+
+        (int removed, string? error) = FleasionService.ClearRobloxCache();
+        StatusMessage = error is not null
+            ? $"Cache Roblox : {error}"
+            : removed > 0
+                ? $"Cache Roblox vidé ({removed} élément(s) supprimé(s))."
+                : "Le cache Roblox est déjà vide.";
+    }
+
+    private void OpenCustomFastFlagsFolder()
+    {
+        try
+        {
+            FleasionService.EnsureCustomFastFlagsDirectory();
+            Process.Start(new ProcessStartInfo(FleasionService.CustomFastFlagsDirectory) { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Impossible d'ouvrir le dossier : {ex.Message}";
+        }
+    }
+
+    private void ImportCustomFastFlagsFolder()
+    {
+        try
+        {
+            Dictionary<string, string> flags = FleasionService.LoadCustomFastFlagFiles();
+            if (flags.Count == 0)
+            {
+                StatusMessage = "Aucun fichier JSON trouvé dans le dossier de FastFlags personnalisés.";
+                return;
+            }
+
+            ApplyFastFlags(flags, false);
+            StatusMessage = $"{flags.Count} FastFlag(s) importé(s) depuis le dossier personnalisé.";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Import impossible : {ex.Message}";
+        }
+    }
+
+    private void CreateCustomFastFlagTemplate()
+    {
+        try
+        {
+            FleasionService.CreateCustomFastFlagTemplate();
+            StatusMessage = "Fichier modèle créé dans le dossier de FastFlags personnalisés.";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Création du modèle impossible : {ex.Message}";
+        }
+    }
+
+    private void JoinGame()
+    {
+        string place = JoinPlaceId.Trim();
+        string job = JoinJobId.Trim();
+
+        if (!long.TryParse(place, out long placeId) || placeId <= 0)
+        {
+            StatusMessage = "Entrez un ID de jeu (Place ID) valide.";
+            return;
+        }
+
+        string deeplink = $"roblox://experiences/start?placeId={placeId}";
+        if (!string.IsNullOrEmpty(job))
+            deeplink += $"&gameInstanceId={Uri.EscapeDataString(job)}";
+
+        try
+        {
+            Process.Start(new ProcessStartInfo(deeplink) { UseShellExecute = true });
+            StatusMessage = $"Rejoindre le jeu {placeId}" + (job.Length > 0 ? $" (serveur {job})" : string.Empty) + "...";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Impossible de rejoindre la partie : {ex.Message}";
+        }
     }
 
     private static Window? GetDialogTopLevel()

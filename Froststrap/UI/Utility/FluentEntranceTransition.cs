@@ -7,6 +7,8 @@ using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Media;
 using Avalonia.Styling;
+using Froststrap.Enums;
+using Froststrap.Extensions;
 
 namespace Froststrap.UI.Utility;
 
@@ -124,7 +126,7 @@ internal sealed class FluentSlideTransition : IPageTransition
         if (cancellationToken.IsCancellationRequested)
             return;
 
-        if (App.Settings.Prop.DisableAnimations)
+        if (App.Settings.Prop.DisableAnimations || App.Settings.Prop.Theme.GetFinal() == Theme.HoleStrap)
         {
             if (from != null)
             {

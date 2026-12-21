@@ -1,0 +1,363 @@
+<!--
+SPDX-FileCopyrightText: 2026 HoleStrap
+
+SPDX-License-Identifier: MPL-2.0
+-->
+
+<UserControl
+    x:Class="Froststrap.UI.Elements.Settings.Pages.HomePage"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Froststrap.UI.Elements.Controls"
+    xmlns:ic="clr-namespace:LucideAvalonia;assembly=LucideAvalonia"
+    xmlns:l="using:Froststrap.UI.Localisation"
+    xmlns:models="using:Froststrap.Models"
+    xmlns:vm="using:Froststrap.UI.ViewModels.Settings"
+    x:Name="RootPage"
+    x:DataType="vm:HomeViewModel">
+
+    <UserControl.Styles>
+        <Style Selector="Button.perfToggle">
+            <Setter Property="Background" Value="#18FFFFFF" />
+            <Setter Property="BorderBrush" Value="{DynamicResource HsStrokeBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="{DynamicResource HsTextBrush}" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.perfToggle.active">
+            <Setter Property="Background" Value="{DynamicResource HsGradientBrush}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Foreground" Value="#FF0D0D0D" />
+        </Style>
+        <Style Selector="Button.perfToggle TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource HsTextBrush}" />
+        </Style>
+        <Style Selector="Button.perfToggle ic|Lucide">
+            <Setter Property="StrokeBrush" Value="{DynamicResource HsTextBrush}" />
+        </Style>
+        <Style Selector="Button.perfToggle.active TextBlock">
+            <Setter Property="Foreground" Value="#FF0D0D0D" />
+        </Style>
+        <Style Selector="Button.perfToggle.active ic|Lucide">
+            <Setter Property="StrokeBrush" Value="#FF0D0D0D" />
+        </Style>
+        <Style Selector="Button.perfToggle:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#2EFFFFFF" />
+        </Style>
+        <Style Selector="Button.perfToggle.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource HsGradientBrush}" />
+            <Setter Property="Opacity" Value="0.9" />
+        </Style>
+        <Style Selector="Button.gameCard">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Width" Value="232" />
+            <Setter Property="Height" Value="144" />
+            <Setter Property="Margin" Value="0,0,14,0" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Stretch" />
+            <Setter Property="ClipToBounds" Value="True" />
+        </Style>
+        <Style Selector="Button.gameCard:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Button.gameCard:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Button.navTile">
+            <Setter Property="MinHeight" Value="76" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer VerticalScrollBarVisibility="Hidden" IsScrollInertiaEnabled="True">
+        <StackPanel Margin="18,14,18,26" Spacing="18">
+
+            <!-- HERO -->
+            <Border Classes="consoleHero" MinHeight="236">
+                <Grid ColumnDefinitions="*,330" ClipToBounds="True">
+                    <Ellipse Width="420" Height="420" Fill="{DynamicResource HsGlowPurple}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-170,-150,0" IsHitTestVisible="False" />
+                    <Ellipse Width="340" Height="340" Fill="{DynamicResource HsGlowCyan}" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-150,0,0,-170" IsHitTestVisible="False" />
+
+                    <StackPanel Grid.Column="0" Margin="28,24,18,24" Spacing="10" VerticalAlignment="Center">
+                        <TextBlock Classes="kicker" Text="{l:Tr Menu_Home_BrandKicker}" />
+                        <TextBlock Classes="display" Text="{l:Tr Menu_Home_HeroTitle}" FontSize="34" Foreground="{DynamicResource HsTextBrush}" TextWrapping="Wrap" />
+                        <TextBlock Text="{l:Tr Menu_Home_HeroSubtitle}" Foreground="{DynamicResource HsMutedBrush}" FontSize="13" MaxWidth="520" TextWrapping="Wrap" LineHeight="20" />
+                        <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,8,0,0">
+                            <Button Classes="accent" Command="{Binding LaunchGameCommand}" Height="42" Padding="22,0" CornerRadius="12">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <ic:Lucide Icon="Play" Height="16" Width="16" StrokeBrush="#FF0D0D0D" StrokeThickness="2" />
+                                    <TextBlock Text="{l:Tr Menu_Home_Play}" FontWeight="Bold" Foreground="#FF0D0D0D" />
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="ghost" Command="{Binding OpenLibraryCommand}" Height="42" Padding="18,0" CornerRadius="12">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <ic:Lucide Icon="Gamepad2" Height="16" Width="16" StrokeBrush="{DynamicResource HsAccentBrush}" />
+                                    <TextBlock Text="{l:Tr Menu_Home_Library}" FontWeight="SemiBold" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="16" Margin="2,4,0,0">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Ellipse Width="7" Height="7" Fill="{DynamicResource HsGreenBrush}" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding PlayerStatus}" FontSize="11" Foreground="{DynamicResource HsMutedBrush}" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding PerfBadge}" FontSize="11" Foreground="{DynamicResource HsMutedBrush}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- PERFORMANCE CONSOLE CARD -->
+                    <Border Grid.Column="1" Margin="0,16,16,16" CornerRadius="18" Padding="16" Background="#B20B0B0B" BorderBrush="{DynamicResource HsStrokeAccentBrush}" BorderThickness="1">
+                        <StackPanel Spacing="7">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="kicker" Text="{l:Tr Menu_Home_PerfTitle}" VerticalAlignment="Center" />
+                                <Border Grid.Column="1" Classes="chip" Padding="8,2" Background="#22FFFFFF" BorderBrush="#99FFFFFF" IsVisible="{Binding PerformanceModeEnabled}">
+                                    <TextBlock Text="MAX" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource HsCyanBrush}" />
+                                </Border>
+                            </Grid>
+                            <TextBlock Classes="display" Text="{Binding PerfStateLabel}" FontSize="24" Foreground="{DynamicResource HsAccentBrush}" />
+                            <TextBlock Text="{Binding PerfDescription}" FontSize="11" Foreground="{DynamicResource HsMutedBrush}" TextWrapping="Wrap" MinHeight="30" />
+                            <Button Classes="perfToggle" Classes.active="{Binding PerformanceModeEnabled}" Command="{Binding TogglePerformanceCommand}" HorizontalAlignment="Stretch" Height="44" Margin="0,2,0,0">
+                                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                                    <ic:Lucide Icon="Zap" Height="18" Width="18" StrokeThickness="2" />
+                                    <TextBlock Text="{Binding PerfToggleLabel}" FontWeight="Bold" FontSize="12" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <TextBlock Text="{l:Tr Menu_Home_PerfHint}" FontSize="10" Foreground="{DynamicResource HsMutedBrush}" HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- RECENT GAMES -->
+            <StackPanel Spacing="10">
+                <Grid ColumnDefinitions="*,Auto" Margin="2,0,0,0">
+                    <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <TextBlock Classes="display" Text="{l:Tr Menu_Home_RecentTitle}" FontSize="17" Foreground="{DynamicResource HsTextBrush}" />
+                        <Border Classes="chip" Padding="8,1">
+                            <TextBlock Text="{Binding QuickPlay.RecentGames.Count}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource HsCyanBrush}" />
+                        </Border>
+                    </StackPanel>
+                    <Button Grid.Column="1" Classes="soft" Command="{Binding OpenLibraryCommand}" Content="{l:Tr Menu_Home_SeeAll}" Height="30" Padding="12,0" FontSize="11" />
+                </Grid>
+
+                <Panel MinHeight="150">
+                    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" IsVisible="{Binding QuickPlay.HasRecentGames}">
+                        <ItemsControl ItemsSource="{Binding QuickPlay.RecentGames}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:QuickPlayGameItem">
+                                    <Button Classes="gameCard" Command="{Binding #RootPage.((vm:HomeViewModel)DataContext).QuickPlay.JoinGameCommand}" CommandParameter="{Binding}" ToolTip.Tip="{Binding Name}">
+                                        <Border CornerRadius="16" ClipToBounds="True" Background="{DynamicResource HsGameTileBrush}" BorderBrush="{DynamicResource HsStrokeBrush}" BorderThickness="1">
+                                            <Grid>
+                                                <ic:Lucide Icon="Gamepad2" Width="42" Height="42" Opacity="0.35" HorizontalAlignment="Center" VerticalAlignment="Center" StrokeBrush="{DynamicResource HsTextBrush}" />
+                                                <Image Source="{Binding ThumbnailBitmap}" Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                                                <Border VerticalAlignment="Bottom" Height="76">
+                                                    <Border.Background>
+                                                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                                            <GradientStop Color="#00000000" Offset="0" />
+                                                            <GradientStop Color="#E8000000" Offset="1" />
+                                                        </LinearGradientBrush>
+                                                    </Border.Background>
+                                                    <TextBlock Text="{Binding Name}" Margin="12,0,46,10" VerticalAlignment="Bottom" FontSize="12" FontWeight="SemiBold" Foreground="White" TextTrimming="CharacterEllipsis" />
+                                                </Border>
+                                                <Border Width="30" Height="30" CornerRadius="15" Background="{DynamicResource HsGradientBrush}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,10,10">
+                                                    <ic:Lucide Icon="Play" Width="13" Height="13" StrokeBrush="#FF0D0D0D" StrokeThickness="2" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                </Border>
+                                            </Grid>
+                                        </Border>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <StackPanel IsVisible="{Binding QuickPlay.IsLoading}" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
+                        <ProgressBar IsIndeterminate="True" Width="180" Height="4" />
+                        <TextBlock Text="{l:Tr Menu_Home_LoadingGames}" FontSize="11" Foreground="{DynamicResource HsMutedBrush}" HorizontalAlignment="Center" />
+                    </StackPanel>
+
+                    <Border IsVisible="{Binding QuickPlay.ShowRecentEmpty}" Classes="consolePanel" Padding="20" Background="#80202020">
+                        <StackPanel Orientation="Horizontal" Spacing="14" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Border Width="42" Height="42" CornerRadius="12" Background="#2EFFFFFF">
+                                <ic:Lucide Icon="Gamepad2" Width="20" Height="20" StrokeBrush="{DynamicResource HsAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel VerticalAlignment="Center" Spacing="4">
+                                <TextBlock Text="{l:Tr Menu_Home_NoRecent}" FontSize="12" Foreground="{DynamicResource HsTextBrush}" TextWrapping="Wrap" MaxWidth="430" />
+                                <Button Classes="accent" Command="{Binding OpenLibraryCommand}" Content="{l:Tr Menu_Home_Library}" Height="30" Padding="14,0" FontSize="11" HorizontalAlignment="Left" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Panel>
+            </StackPanel>
+
+            <!-- QUICK ACCESS -->
+            <Border Classes="consolePanel" Padding="18">
+                <StackPanel Spacing="12">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <ic:Lucide Icon="LayoutDashboard" Width="16" Height="16" StrokeBrush="{DynamicResource HsCyanBrush}" />
+                        <TextBlock Classes="display" Text="{l:Tr Menu_Home_QuickAccess}" FontSize="14" Foreground="{DynamicResource HsTextBrush}" />
+                    </StackPanel>
+                    <Grid ColumnDefinitions="*,*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="10">
+                        <Button Grid.Column="0" Grid.Row="0" Classes="navTile" Command="{Binding OpenPerformanceCommand}">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="11">
+                                <Border Width="38" Height="38" CornerRadius="11" Background="#2EFFFFFF">
+                                    <ic:Lucide Icon="Zap" Width="18" Height="18" StrokeBrush="{DynamicResource HsTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                    <TextBlock Text="{l:Tr Menu_Performance_Title}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource HsTextBrush}" />
+                                    <TextBlock Text="{l:Tr Menu_Home_TilePerformance_Desc}" FontSize="10" Foreground="{DynamicResource HsMutedBrush}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+                        <Button Grid.Column="1" Grid.Row="0" Classes="navTile" Command="{Binding OpenGamePresetsCommand}">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="11">
+                                <Border Width="38" Height="38" CornerRadius="11" Background="#2EFFFFFF">
+                                    <ic:Lucide Icon="Gamepad2" Width="18" Height="18" StrokeBrush="{DynamicResource HsTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                    <TextBlock Text="{l:Tr Menu_GameFlags_Title}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource HsTextBrush}" />
+                                    <TextBlock Text="{l:Tr Menu_Home_TileGamePresets_Desc}" FontSize="10" Foreground="{DynamicResource HsMutedBrush}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+                        <Button Grid.Column="2" Grid.Row="0" Classes="navTile" Command="{Binding OpenShadersCommand}">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="11">
+                                <Border Width="38" Height="38" CornerRadius="11" Background="#2EFFFFFF">
+                                    <ic:Lucide Icon="WandSparkles" Width="18" Height="18" StrokeBrush="{DynamicResource HsTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                    <TextBlock Text="{l:Tr Menu_Shaders_Title}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource HsTextBrush}" />
+                                    <TextBlock Text="{l:Tr Menu_Home_TileShaders_Desc}" FontSize="10" Foreground="{DynamicResource HsMutedBrush}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+                        <Button Grid.Column="3" Grid.Row="0" Classes="navTile" Command="{Binding OpenFlagsCommand}">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="11">
+                                <Border Width="38" Height="38" CornerRadius="11" Background="#2EFFFFFF">
+                                    <ic:Lucide Icon="Flag" Width="18" Height="18" StrokeBrush="{DynamicResource HsTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                    <TextBlock Text="{l:Tr Menu_FastFlags_Title}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource HsTextBrush}" />
+                                    <TextBlock Text="{l:Tr Menu_Home_TileFlags_Desc}" FontSize="10" Foreground="{DynamicResource HsMutedBrush}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+                        <Button Grid.Column="0" Grid.Row="1" Classes="navTile" Command="{Binding OpenOptimizerCommand}">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="11">
+                                <Border Width="38" Height="38" CornerRadius="11" Background="#2EFFFFFF">
+                                    <ic:Lucide Icon="Wrench" Width="18" Height="18" StrokeBrush="{DynamicResource HsTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                    <TextBlock Text="{l:Tr Menu_Optimizer_Title}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource HsTextBrush}" />
+                                    <TextBlock Text="{l:Tr Menu_Home_TileOptimizer_Desc}" FontSize="10" Foreground="{DynamicResource HsMutedBrush}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+                        <Button Grid.Column="1" Grid.Row="1" Classes="navTile" Command="{Binding OpenModsCommand}">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="11">
+                                <Border Width="38" Height="38" CornerRadius="11" Background="#2EFFFFFF">
+                                    <ic:Lucide Icon="BookOpen" Width="18" Height="18" StrokeBrush="{DynamicResource HsTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                    <TextBlock Text="{l:Tr Menu_PresetMods_Title}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource HsTextBrush}" />
+                                    <TextBlock Text="{l:Tr Menu_Home_TileMods_Desc}" FontSize="10" Foreground="{DynamicResource HsMutedBrush}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+                        <Button Grid.Column="2" Grid.Row="1" Classes="navTile" Command="{Binding OpenConsoleCommand}">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="11">
+                                <Border Width="38" Height="38" CornerRadius="11" Background="#2EFFFFFF">
+                                    <ic:Lucide Icon="Terminal" Width="18" Height="18" StrokeBrush="{DynamicResource HsTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                    <TextBlock Text="{l:Tr Menu_Console_Title}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource HsTextBrush}" />
+                                    <TextBlock Text="{l:Tr Menu_Home_TileConsole_Desc}" FontSize="10" Foreground="{DynamicResource HsMutedBrush}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+                        <Button Grid.Column="3" Grid.Row="1" Classes="navTile" Command="{Binding OpenAppearanceCommand}">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="11">
+                                <Border Width="38" Height="38" CornerRadius="11" Background="#2EFFFFFF">
+                                    <ic:Lucide Icon="Palette" Width="18" Height="18" StrokeBrush="{DynamicResource HsTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                    <TextBlock Text="{l:Tr Menu_Appearance_Title}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource HsTextBrush}" />
+                                    <TextBlock Text="{l:Tr Menu_Home_TileAppearance_Desc}" FontSize="10" Foreground="{DynamicResource HsMutedBrush}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- WHAT PERF MODE DOES -->
+            <Border Classes="consolePanel" Padding="18">
+                <StackPanel Spacing="12">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Classes="display" Text="{l:Tr Menu_Home_PerfFeaturesTitle}" FontSize="13" Foreground="{DynamicResource HsTextBrush}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Text="{l:Tr Menu_Home_PerfFeaturesHint}" FontSize="10" Foreground="{DynamicResource HsMutedBrush}" VerticalAlignment="Center" />
+                    </Grid>
+                    <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="8">
+                        <Border Classes="chip" Classes.active="{Binding PerformanceModeEnabled}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <ic:Lucide Icon="ImageOff" Width="13" Height="13" StrokeBrush="{DynamicResource HsCyanBrush}" />
+                                <TextBlock Text="{l:Tr Menu_Home_FeatureTextures}" FontSize="11" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="chip" Classes.active="{Binding PerformanceModeEnabled}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <ic:Lucide Icon="Palette" Width="13" Height="13" StrokeBrush="{DynamicResource HsAccentBrush}" />
+                                <TextBlock Text="{l:Tr Menu_Home_FeatureColors}" FontSize="11" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="chip" Classes.active="{Binding PerformanceModeEnabled}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <ic:Lucide Icon="EyeOff" Width="13" Height="13" StrokeBrush="{DynamicResource HsAccentBrush}" />
+                                <TextBlock Text="{l:Tr Menu_Home_FeatureShadows}" FontSize="11" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="chip" Classes.active="{Binding PerformanceModeEnabled}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <ic:Lucide Icon="Sparkles" Width="13" Height="13" StrokeBrush="{DynamicResource HsAccentBrush}" />
+                                <TextBlock Text="{l:Tr Menu_Home_FeatureParticles}" FontSize="11" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="chip" Classes.active="{Binding PerformanceModeEnabled}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <ic:Lucide Icon="Sun" Width="13" Height="13" StrokeBrush="{DynamicResource HsAccentBrush}" />
+                                <TextBlock Text="{l:Tr Menu_Home_FeaturePostFx}" FontSize="11" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="chip" Classes.active="{Binding PerformanceModeEnabled}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <ic:Lucide Icon="Blend" Width="13" Height="13" StrokeBrush="{DynamicResource HsAccentBrush}" />
+                                <TextBlock Text="{l:Tr Menu_Home_FeatureBlur}" FontSize="11" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="chip" Classes.active="{Binding PerformanceModeEnabled}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <ic:Lucide Icon="Cpu" Width="13" Height="13" StrokeBrush="{DynamicResource HsAccentBrush}" />
+                                <TextBlock Text="{l:Tr Menu_Home_FeatureThreads}" FontSize="11" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Border>
+                        <Border Classes="chip" Classes.active="{Binding PerformanceModeEnabled}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <ic:Lucide Icon="Layers" Width="13" Height="13" StrokeBrush="{DynamicResource HsAccentBrush}" />
+                                <TextBlock Text="{l:Tr Menu_Home_FeatureNetwork}" FontSize="11" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Border>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

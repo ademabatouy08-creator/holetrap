@@ -87,6 +87,7 @@ namespace Froststrap.Models.Persistable
         public string BootstrapperTitle { get; set; } = ProjectInfo.Name;
         public string BootstrapperIconCustomLocation { get; set; } = "";
         public Theme Theme { get; set; } = Theme.HoleStrap;
+        public bool LegacyUi { get; set; }
         public AccentColorMode AccentColorMode { get; set; } = AccentColorMode.System;
         public string CustomAccentColor { get; set; } = "#0078D4";
         public bool EnableWindowManipulation { get; set; }
@@ -113,6 +114,8 @@ namespace Froststrap.Models.Persistable
         // Linux Settings page
         public bool CustomStretchEnabled { get; set; }
         public string CustomStretchResolution { get; set; } = "1280x960";
+        public bool PerformanceMode { get; set; }
+        public Dictionary<string, string> MasterFastFlagSettings { get; set; } = new(StringComparer.OrdinalIgnoreCase);
         public bool EnableWebView2 { get; set; } = true;
         public string? StudioVirtualDesktop { get; set; } = string.Empty;
         public string? StudioLauncher { get; set; } = string.Empty;

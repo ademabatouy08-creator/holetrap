@@ -14,6 +14,9 @@ internal sealed class Migrations
     {
         _ = PrepareClientEnvironmentsAsync();
 
+        if (OperatingSystem.IsLinux())
+            Utility.Shortcut.RepairLinuxShortcuts();
+
         RepairRemovedPages();
 
         if (OperatingSystem.IsWindows())

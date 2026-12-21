@@ -129,20 +129,39 @@ internal sealed class ModsPresetsViewModel : NotifyPropertyChangedViewModel
 
     public EmojiModPresetTask EmojiFontTask { get; } = new();
 
+    private static readonly string[] CursorOverridePaths =
+    [
+        @"content\textures\ArrowCursor.png",
+        @"content\textures\ArrowCursorDecalDrag.png",
+        @"content\textures\Cursors\KeyboardMouse\ArrowCursor.png",
+        @"content\textures\Cursors\KeyboardMouse\ArrowFarCursor.png",
+        @"content\textures\Cursors\KeyboardMouse\IBeamCursor.png"
+    ];
+
+    private static readonly string[] ShiftlockOverridePaths =
+    [
+        @"content\textures\MouseLockedCursor.png",
+        @"content\textures\MouseLockedCursor1.png"
+    ];
+
     public EnumModPresetTask<Enums.CursorType> CursorTypeTask { get; } = new("CursorType", new()
     {
         {
             Enums.CursorType.From2006, new()
             {
                 { @"content\textures\Cursors\KeyboardMouse\ArrowCursor.png",    "Cursor.From2006.ArrowCursor.png"    },
-                { @"content\textures\Cursors\KeyboardMouse\ArrowFarCursor.png", "Cursor.From2006.ArrowFarCursor.png" }
+                { @"content\textures\Cursors\KeyboardMouse\ArrowFarCursor.png", "Cursor.From2006.ArrowFarCursor.png" },
+                { @"content\textures\ArrowCursor.png", "Cursor.From2006.ArrowCursor.png" },
+                { @"content\textures\ArrowCursorDecalDrag.png", "Cursor.From2006.ArrowCursor.png" }
             }
         },
         {
             Enums.CursorType.From2013, new()
             {
                 { @"content\textures\Cursors\KeyboardMouse\ArrowCursor.png",    "Cursor.From2013.ArrowCursor.png"    },
-                { @"content\textures\Cursors\KeyboardMouse\ArrowFarCursor.png", "Cursor.From2013.ArrowFarCursor.png" }
+                { @"content\textures\Cursors\KeyboardMouse\ArrowFarCursor.png", "Cursor.From2013.ArrowFarCursor.png" },
+                { @"content\textures\ArrowCursor.png", "Cursor.From2013.ArrowCursor.png" },
+                { @"content\textures\ArrowCursorDecalDrag.png", "Cursor.From2013.ArrowCursor.png" }
             }
         },
         {
@@ -150,7 +169,9 @@ internal sealed class ModsPresetsViewModel : NotifyPropertyChangedViewModel
             {
                 { @"content\textures\Cursors\KeyboardMouse\ArrowCursor.png",    "Cursor.BlackAndWhiteDot.ArrowCursor.png"    },
                 { @"content\textures\Cursors\KeyboardMouse\ArrowFarCursor.png", "Cursor.BlackAndWhiteDot.ArrowFarCursor.png" },
-                { @"content\textures\Cursors\KeyboardMouse\IBeamCursor.png", "Cursor.BlackAndWhiteDot.IBeamCursor.png" }
+                { @"content\textures\Cursors\KeyboardMouse\IBeamCursor.png", "Cursor.BlackAndWhiteDot.IBeamCursor.png" },
+                { @"content\textures\ArrowCursor.png", "Cursor.BlackAndWhiteDot.ArrowCursor.png" },
+                { @"content\textures\ArrowCursorDecalDrag.png", "Cursor.BlackAndWhiteDot.ArrowCursor.png" }
             }
         },
         {
@@ -158,10 +179,12 @@ internal sealed class ModsPresetsViewModel : NotifyPropertyChangedViewModel
             {
                 { @"content\textures\Cursors\KeyboardMouse\ArrowCursor.png",    "Cursor.PurpleCross.ArrowCursor.png"    },
                 { @"content\textures\Cursors\KeyboardMouse\ArrowFarCursor.png", "Cursor.PurpleCross.ArrowFarCursor.png" },
-                { @"content\textures\Cursors\KeyboardMouse\IBeamCursor.png", "Cursor.PurpleCross.IBeamCursor.png" }
+                { @"content\textures\Cursors\KeyboardMouse\IBeamCursor.png", "Cursor.PurpleCross.IBeamCursor.png" },
+                { @"content\textures\ArrowCursor.png", "Cursor.PurpleCross.ArrowCursor.png" },
+                { @"content\textures\ArrowCursorDecalDrag.png", "Cursor.PurpleCross.ArrowCursor.png" }
             }
         }
-    });
+    }, CursorOverridePaths);
 
     public FontModPresetTask TextFontTask { get; } = new();
 
@@ -196,12 +219,8 @@ internal sealed class ModsPresetsViewModel : NotifyPropertyChangedViewModel
 
     private void OpenModsFolder() => Froststrap.Utility.Threading.ShellExecute(Paths.Modifications);
 
-    private static string CursorPath => Path.Combine(Paths.Modifications, "content", "textures", "Cursors", "KeyboardMouse");
-    private static string ShiftlockPath => Path.Combine(Paths.Modifications, "content", "textures");
     private static string SoundPath => Path.Combine(Paths.Modifications, "content", "sounds");
 
-    private static readonly string[] CursorFiles = ["ArrowCursor.png", "ArrowFarCursor.png", "IBeamCursor.png"];
-    private static readonly string[] ShiftlockFiles = ["MouseLockedCursor.png"];
     private static readonly string[] SoundFiles = ["oof.ogg"];
 
     private static readonly FilePickerFileType CursorImageFileType = new("Cursor Images")
@@ -209,8 +228,14 @@ internal sealed class ModsPresetsViewModel : NotifyPropertyChangedViewModel
         Patterns = ["*.png", "*.ico", "*.cur", "*.ani"]
     };
 
-    public static bool HasCustomCursors => CursorFiles.Any(f => File.Exists(Path.Combine(CursorPath, f)));
-    public static bool HasCustomShiftlock => ShiftlockFiles.Any(f => File.Exists(Path.Combine(ShiftlockPath, f)));
+    private static string ModPath(string relative)
+        => Path.Combine(Paths.Modifications, Path.Combine(relative.Split(['\\', '/'], StringSplitOptions.RemoveEmptyEntries)));
+
+    private static IEnumerable<string> ExistingModPaths(IEnumerable<string> relativePaths)
+        => relativePaths.Select(ModPath);
+
+    public static bool HasCustomCursors => CursorOverridePaths.Any(p => File.Exists(ModPath(p)));
+    public static bool HasCustomShiftlock => ShiftlockOverridePaths.Any(p => File.Exists(ModPath(p)));
     public static bool HasCustomDeathSound => SoundFiles.Any(f => File.Exists(Path.Combine(SoundPath, f)));
 
     private void RefreshStates()
@@ -221,11 +246,11 @@ internal sealed class ModsPresetsViewModel : NotifyPropertyChangedViewModel
     }
 
     public async Task AddCustomCursorMod() =>
-        await AddCustomFileAsync(CursorFiles, CursorPath, "Select Cursor",
+        await AddCustomFileAsync(ExistingModPaths(CursorOverridePaths).ToArray(), Path.Combine(Paths.Modifications, "content", "textures"), "Select Cursor",
             [CursorImageFileType], "cursors", RefreshStates, convertToPng: true);
 
     public async Task AddCustomShiftlockMod() =>
-        await AddCustomFileAsync(ShiftlockFiles, ShiftlockPath, "Select Shiftlock",
+        await AddCustomFileAsync(ExistingModPaths(ShiftlockOverridePaths).ToArray(), Path.Combine(Paths.Modifications, "content", "textures"), "Select Shiftlock",
             [CursorImageFileType], "shiftlock", RefreshStates, convertToPng: true);
 
     public async Task AddCustomDeathSound() =>
@@ -233,10 +258,10 @@ internal sealed class ModsPresetsViewModel : NotifyPropertyChangedViewModel
             [new FilePickerFileType("Audio") { Patterns = ["*.ogg"] }], "death sound", RefreshStates);
 
     public void RemoveCustomCursorMod() =>
-        RemoveCustomFile(CursorFiles, CursorPath, "No custom cursors found.", RefreshStates);
+        RemoveCustomFile(ExistingModPaths(CursorOverridePaths).ToArray(), Path.Combine(Paths.Modifications, "content", "textures"), "No custom cursors found.", RefreshStates);
 
     public void RemoveCustomShiftlockMod() =>
-        RemoveCustomFile(ShiftlockFiles, ShiftlockPath, "No shiftlock found.", RefreshStates);
+        RemoveCustomFile(ExistingModPaths(ShiftlockOverridePaths).ToArray(), Path.Combine(Paths.Modifications, "content", "textures"), "No shiftlock found.", RefreshStates);
 
     public void RemoveCustomDeathSound() =>
         RemoveCustomFile(SoundFiles, SoundPath, "No death sound found.", RefreshStates);
@@ -287,7 +312,8 @@ internal sealed class ModsPresetsViewModel : NotifyPropertyChangedViewModel
 
             foreach (var name in targetFiles)
             {
-                string destPath = Path.Combine(targetDir, name);
+                string destPath = Path.IsPathRooted(name) ? name : Path.Combine(targetDir, name);
+                Directory.CreateDirectory(Path.GetDirectoryName(destPath)!);
 
                 if (pngBytes != null)
                     await File.WriteAllBytesAsync(destPath, pngBytes);
@@ -309,7 +335,7 @@ internal sealed class ModsPresetsViewModel : NotifyPropertyChangedViewModel
 
         foreach (var name in targetFiles)
         {
-            string filePath = Path.Combine(targetDir, name);
+            string filePath = Path.IsPathRooted(name) ? name : Path.Combine(targetDir, name);
             if (File.Exists(filePath))
             {
                 try
@@ -454,25 +480,108 @@ internal sealed class ModsPresetsViewModel : NotifyPropertyChangedViewModel
             return;
         }
 
-        string targetDir = Path.Combine(Paths.Modifications, "content", "textures");
-        string targetKB = Path.Combine(targetDir, "Cursors", "KeyboardMouse");
-
         try
         {
-            Directory.CreateDirectory(targetKB);
-            string[] targets = [Path.Combine(targetDir, "MouseLockedCursor.png"), Path.Combine(targetKB, "ArrowCursor.png"), Path.Combine(targetKB, "ArrowFarCursor.png"), Path.Combine(targetKB, "IBeamCursor.png")];
-            foreach (var t in targets) if (File.Exists(t)) File.Delete(t);
-
-            foreach (string file in Directory.GetFiles(SelectedCustomCursorSet.FolderPath, "*.png", SearchOption.AllDirectories))
+            // Remove every cursor/MouseLocked override owned by HoleStrap so no
+            // stale file (or a conflicting mod root file) can survive the switch.
+            foreach (string relative in CursorOverridePaths.Concat(ShiftlockOverridePaths))
             {
-                string dest = Path.Combine(targetDir, Path.GetRelativePath(SelectedCustomCursorSet.FolderPath, file));
-                Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
-                File.Copy(file, dest, true);
+                string fullPath = ModPath(relative);
+                if (File.Exists(fullPath))
+                    File.Delete(fullPath);
+            }
+
+            string sourceRoot = SelectedCustomCursorSet.FolderPath;
+            foreach (string file in Directory.GetFiles(sourceRoot, "*.png", SearchOption.AllDirectories))
+            {
+                string relative = Path.GetRelativePath(sourceRoot, file).Replace('\\', '/');
+                string normalized = relative.StartsWith("content/textures/", StringComparison.OrdinalIgnoreCase)
+                    ? relative["content/textures/".Length..]
+                    : relative;
+
+                if (!IsManagedCursorRelativePath(normalized))
+                {
+                    // Older exports may be flat; map known file names to their target.
+                    string? mapped = GetManagedRelativePathForFileName(Path.GetFileName(file));
+                    if (mapped is null)
+                        continue;
+                    normalized = mapped;
+                }
+
+                CopyCursorToOverrides(file, normalized);
             }
 
             _ = Frontend.ShowMessageBox($"Cursor set '{SelectedCustomCursorSet.Name}' applied successfully!", MessageBoxImage.Information);
+            RefreshStates();
         }
         catch (Exception ex) { App.Logger.Error(ex, "Failed to apply cursor set"); }
+    }
+
+    private static bool IsManagedCursorRelativePath(string relative)
+    {
+        string normalized = relative.Replace('\\', '/');
+        if (normalized.StartsWith("content/textures/", StringComparison.OrdinalIgnoreCase))
+            normalized = normalized["content/textures/".Length..];
+
+        return CursorOverridePaths.Concat(ShiftlockOverridePaths)
+            .Select(p => p.Replace('\\', '/'))
+            .Select(p => p.StartsWith("content/textures/", StringComparison.OrdinalIgnoreCase)
+                ? p["content/textures/".Length..]
+                : p)
+            .Any(p => string.Equals(p, normalized, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static string? GetManagedRelativePathForFileName(string fileName)
+        => Path.GetFileName(fileName) switch
+        {
+            "ArrowCursor.png" => "Cursors/KeyboardMouse/ArrowCursor.png",
+            "ArrowFarCursor.png" => "Cursors/KeyboardMouse/ArrowFarCursor.png",
+            "IBeamCursor.png" => "Cursors/KeyboardMouse/IBeamCursor.png",
+            "ArrowCursorDecalDrag.png" => "Cursors/KeyboardMouse/ArrowCursor.png",
+            "MouseLockedCursor.png" or "MouseLockedCursor1.png" => "MouseLockedCursor.png",
+            _ => null
+        };
+
+    private static void CopyCursorToOverrides(string sourceFile, string relative)
+    {
+        string normalized = relative.Replace('\\', '/');
+        string targetRelative = normalized.StartsWith("content/textures/", StringComparison.OrdinalIgnoreCase)
+            ? normalized["content/textures/".Length..]
+            : normalized;
+
+        // Keep the root and KeyboardMouse copies in sync so Kliko's Mod or other
+        // mods cannot outweigh one of them with a different cursor image.
+        var targets = new List<string> { targetRelative };
+        if (string.Equals(targetRelative, "ArrowCursor.png", StringComparison.OrdinalIgnoreCase))
+        {
+            targets.Add("Cursors/KeyboardMouse/ArrowCursor.png");
+            targets.Add("ArrowCursorDecalDrag.png");
+        }
+        else if (string.Equals(targetRelative, "Cursors/KeyboardMouse/ArrowCursor.png", StringComparison.OrdinalIgnoreCase))
+        {
+            targets.Add("ArrowCursor.png");
+            targets.Add("ArrowCursorDecalDrag.png");
+        }
+        else if (string.Equals(targetRelative, "ArrowCursorDecalDrag.png", StringComparison.OrdinalIgnoreCase))
+        {
+            targets.Add("ArrowCursor.png");
+            targets.Add("Cursors/KeyboardMouse/ArrowCursor.png");
+        }
+        else if (string.Equals(targetRelative, "MouseLockedCursor.png", StringComparison.OrdinalIgnoreCase))
+        {
+            targets.Add("MouseLockedCursor1.png");
+        }
+        else if (string.Equals(targetRelative, "MouseLockedCursor1.png", StringComparison.OrdinalIgnoreCase))
+        {
+            targets.Add("MouseLockedCursor.png");
+        }
+
+        foreach (string target in targets)
+        {
+            string dest = ModPath("content/textures/" + target);
+            Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+            File.Copy(sourceFile, dest, overwrite: true);
+        }
     }
 
     private async Task ExportCursorSet(Control? control)
@@ -533,14 +642,31 @@ internal sealed class ModsPresetsViewModel : NotifyPropertyChangedViewModel
 
             await ZipFile.ExtractToDirectoryAsync(zipPath, tempPath);
 
+            string setRoot = SelectedCustomCursorSet.FolderPath;
+            Directory.CreateDirectory(setRoot);
+            foreach (string relative in CursorOverridePaths.Concat(ShiftlockOverridePaths))
+            {
+                string existing = Path.Combine(setRoot, Path.Combine(relative.Replace('\\', '/').Split('/')));
+                if (File.Exists(existing))
+                    File.Delete(existing);
+            }
+
             foreach (string file in Directory.GetFiles(tempPath, "*.png", SearchOption.AllDirectories))
             {
-                string? dest = GetCursorTargetPath(Path.GetFileName(file));
-                if (dest != null)
-                {
-                    if (File.Exists(dest)) File.Delete(dest);
-                    File.Copy(file, dest);
-                }
+                string archiveRelative = Path.GetRelativePath(tempPath, file).Replace('\\', '/');
+                if (archiveRelative.StartsWith("content/textures/", StringComparison.OrdinalIgnoreCase))
+                    archiveRelative = archiveRelative["content/textures/".Length..];
+
+                string? targetRelative = IsManagedCursorRelativePath(archiveRelative)
+                    ? archiveRelative
+                    : GetManagedRelativePathForFileName(Path.GetFileName(file));
+
+                if (targetRelative is null)
+                    continue;
+
+                string dest = Path.Combine(setRoot, Path.Combine(targetRelative.Split('/')));
+                Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+                File.Copy(file, dest, overwrite: true);
             }
 
             Directory.Delete(tempPath, true);
@@ -604,48 +730,45 @@ internal sealed class ModsPresetsViewModel : NotifyPropertyChangedViewModel
             return;
         }
 
-        string sourceMouseLocked = Path.Combine(Paths.Modifications, "content", "textures", "MouseLockedCursor.png");
-        string sourceKeyboardMouse = Path.Combine(Paths.Modifications, "content", "textures", "Cursors", "KeyboardMouse");
-
         string targetBase = SelectedCustomCursorSet.FolderPath;
-        string targetMouseLocked = Path.Combine(targetBase, "MouseLockedCursor.png");
-        string targetKeyboardMouse = Path.Combine(targetBase, "Cursors", "KeyboardMouse");
 
         try
         {
             Directory.CreateDirectory(targetBase);
-            Directory.CreateDirectory(targetKeyboardMouse);
-
-            var filesToDelete = new[]
+            foreach (string relative in CursorOverridePaths.Concat(ShiftlockOverridePaths))
             {
-                targetMouseLocked,
-                Path.Combine(targetKeyboardMouse, "ArrowCursor.png"),
-                Path.Combine(targetKeyboardMouse, "ArrowFarCursor.png"),
-                Path.Combine(targetKeyboardMouse, "IBeamCursor.png")
-            };
-
-            foreach (var file in filesToDelete)
-            {
-                if (File.Exists(file))
-                    File.Delete(file);
+                string dest = Path.Combine(targetBase, Path.Combine(relative.Replace('\\', '/').Split('/')));
+                if (File.Exists(dest))
+                    File.Delete(dest);
             }
 
-            if (File.Exists(sourceMouseLocked))
-                File.Copy(sourceMouseLocked, targetMouseLocked, overwrite: true);
-
-            if (Directory.Exists(sourceKeyboardMouse))
+            var copiedAny = false;
+            foreach (string relative in CursorOverridePaths.Concat(ShiftlockOverridePaths))
             {
-                foreach (var fileName in new[] { "ArrowCursor.png", "ArrowFarCursor.png", "IBeamCursor.png" })
-                {
-                    string source = Path.Combine(sourceKeyboardMouse, fileName);
-                    string dest = Path.Combine(targetKeyboardMouse, fileName);
+                string source = ModPath(relative);
+                if (!File.Exists(source))
+                    continue;
 
-                    if (File.Exists(source))
-                        File.Copy(source, dest, overwrite: true);
-                }
+                string normalized = relative.Replace('\\', '/');
+                // Prefer the KeyboardMouse path for ArrowCursor; root duplicates are
+                // derived from it when the set is applied.
+                if (normalized is "ArrowCursor.png" or "ArrowCursorDecalDrag.png"
+                    && File.Exists(ModPath("content/textures/Cursors/KeyboardMouse/ArrowCursor.png")))
+                    continue;
+                if (normalized == "MouseLockedCursor1.png"
+                    && File.Exists(ModPath("content/textures/MouseLockedCursor.png")))
+                    continue;
+
+                string dest = Path.Combine(targetBase, Path.Combine(normalized.Split('/')));
+                Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+                File.Copy(source, dest, overwrite: true);
+                copiedAny = true;
             }
 
-            _ = Frontend.ShowMessageBox("Current cursor set copied into selected folder.", MessageBoxImage.Information);
+            if (!copiedAny)
+                _ = Frontend.ShowMessageBox("No cursor files were found in Modifications to copy.", MessageBoxImage.Information);
+            else
+                _ = Frontend.ShowMessageBox("Current cursor set copied into selected folder.", MessageBoxImage.Information);
             NotifyCursorStates();
         }
         catch (Exception ex)

@@ -79,6 +79,8 @@ internal sealed class LinuxSettingsViewModel : NotifyPropertyChangedViewModel
         set => Settings?.SetPreset("UseOpengl", value);
     }
 
+    private string _customStretchResolution = App.Settings.Prop.CustomStretchResolution;
+
     public bool CustomStretchEnabled
     {
         get => App.Settings.Prop.CustomStretchEnabled;
@@ -87,19 +89,64 @@ internal sealed class LinuxSettingsViewModel : NotifyPropertyChangedViewModel
             App.Settings.Prop.CustomStretchEnabled = value;
             App.Settings.Save();
             OnPropertyChanged();
+            OnPropertyChanged(nameof(CurrentStretchInfo));
         }
     }
 
     public string CustomStretchResolution
     {
-        get => App.Settings.Prop.CustomStretchResolution;
+        get => _customStretchResolution;
         set
         {
-            App.Settings.Prop.CustomStretchResolution = value ?? string.Empty;
-            App.Settings.Save();
+            string text = value ?? string.Empty;
+            if (_customStretchResolution == text)
+                return;
+
+            // Keep the raw text while the user is typing (so the TextBox is not
+            // rewritten on every keystroke), but only persist complete, valid
+            // resolutions to disk. This prevents partial input such as "1440x10"
+            // from overwriting the saved value.
+            _customStretchResolution = text;
             OnPropertyChanged();
             OnPropertyChanged(nameof(CurrentStretchInfo));
+
+            if (TryParseResolution(text, out int width, out int height))
+            {
+                string canonical = $"{width}x{height}";
+                if (!string.Equals(App.Settings.Prop.CustomStretchResolution, canonical, StringComparison.Ordinal))
+                {
+                    App.Settings.Prop.CustomStretchResolution = canonical;
+                    App.Settings.Save();
+                }
+            }
         }
+    }
+
+    /// <summary>Called when the resolution box loses focus: normalise/revert the draft.</summary>
+    public void CommitCustomStretchResolution()
+    {
+        string saved = App.Settings.Prop.CustomStretchResolution;
+        if (TryParseResolution(_customStretchResolution, out int width, out int height))
+        {
+            string canonical = $"{width}x{height}";
+            if (!string.Equals(saved, canonical, StringComparison.Ordinal))
+            {
+                App.Settings.Prop.CustomStretchResolution = canonical;
+                App.Settings.Save();
+            }
+            if (_customStretchResolution != canonical)
+            {
+                _customStretchResolution = canonical;
+                OnPropertyChanged(nameof(CustomStretchResolution));
+            }
+        }
+        else
+        {
+            // Revert invalid partial input to the last saved valid value.
+            _customStretchResolution = saved;
+            OnPropertyChanged(nameof(CustomStretchResolution));
+        }
+        OnPropertyChanged(nameof(CurrentStretchInfo));
     }
 
     public ObservableCollection<StretchPreset> StretchPresets { get; } = [];
@@ -130,8 +177,15 @@ internal sealed class LinuxSettingsViewModel : NotifyPropertyChangedViewModel
 
     private void ApplyStretchPreset(string? resolution)
     {
-        if (!string.IsNullOrWhiteSpace(resolution))
-            CustomStretchResolution = resolution;
+        if (!TryParseResolution(resolution, out int width, out int height))
+            return;
+
+        string canonical = $"{width}x{height}";
+        _customStretchResolution = canonical;
+        App.Settings.Prop.CustomStretchResolution = canonical;
+        App.Settings.Save();
+        OnPropertyChanged(nameof(CustomStretchResolution));
+        OnPropertyChanged(nameof(CurrentStretchInfo));
     }
 
     private void FillStretchPresets(ObservableCollection<StretchPreset> presets)

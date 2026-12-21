@@ -5,6 +5,7 @@
 using Avalonia;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Froststrap.FastFlags;
 using Froststrap.UI.Elements.Settings.Pages;
 using Froststrap.UI.ViewModels.Settings.FastFlags;
 using Froststrap.UI.ViewModels.Settings.GlobalSettings;
@@ -38,12 +39,17 @@ internal sealed class MainWindowViewModel : ObservableObject, ILanguageAware
 
     private static readonly Dictionary<string, LucideIconNames> _pageIconMap = new()
     {
+        ["home"] = LucideIconNames.LayoutDashboard,
         ["integrations"] = LucideIconNames.Plus,
         ["bootstrapper"] = LucideIconNames.Play,
         ["linuxsettings"] = LucideIconNames.Settings,
         ["mods"] = LucideIconNames.BookOpen,
         ["fastflags"] = LucideIconNames.Flag,
         ["performance"] = LucideIconNames.Zap,
+        ["optimizer"] = LucideIconNames.Wrench,
+        ["shaders"] = LucideIconNames.WandSparkles,
+        ["gameflags"] = LucideIconNames.Gamepad2,
+        ["console"] = LucideIconNames.Terminal,
         ["appearance"] = LucideIconNames.Palette,
         ["globalsettings"] = LucideIconNames.PenLine,
         ["shortcuts"] = LucideIconNames.Link2,
@@ -139,6 +145,7 @@ internal sealed class MainWindowViewModel : ObservableObject, ILanguageAware
 
     public ICommand SetLaunchModeCommand { get; }
 
+    public IRelayCommand NavigateToHomeCommand { get; }
     public IRelayCommand NavigateToIntegrationsCommand { get; }
     public IRelayCommand NavigateToBootstrapperCommand { get; }
     public IRelayCommand NavigateToLinuxSettingsCommand { get; }
@@ -156,6 +163,44 @@ internal sealed class MainWindowViewModel : ObservableObject, ILanguageAware
     public IRelayCommand NavigateToPresetModsCommand { get; }
     public IRelayCommand NavigateToModGeneratorCommand { get; }
     public IRelayCommand NavigateToFleasionCommand { get; }
+    public IRelayCommand NavigateToOptimizerCommand { get; }
+    public IRelayCommand NavigateToShadersCommand { get; }
+    public IRelayCommand NavigateToGameFlagsCommand { get; }
+    public IRelayCommand NavigateToConsoleCommand { get; }
+
+    public bool IsLegacyUi => App.Settings.Prop.LegacyUi;
+    public bool IsConsoleUi => !IsLegacyUi;
+
+    public void RefreshUiMode()
+    {
+        OnPropertyChanged(nameof(IsLegacyUi));
+        OnPropertyChanged(nameof(IsConsoleUi));
+    }
+
+    public bool PerformanceMode
+    {
+        get => Froststrap.FastFlags.PerformanceMode.Enabled;
+        set
+        {
+            if (Froststrap.FastFlags.PerformanceMode.Enabled == value)
+                return;
+
+            Froststrap.FastFlags.PerformanceMode.Enabled = value;
+            OnPropertyChanged();
+        }
+    }
+
+    private void OnPerformanceModeChanged()
+    {
+        OnPropertyChanged(nameof(PerformanceMode));
+
+        foreach (var cached in _pageCache.Values)
+            (cached as NotifyPropertyChangedViewModel)?.OnPropertyChanged(string.Empty);
+
+        (CurrentPage as NotifyPropertyChangedViewModel)?.OnPropertyChanged(string.Empty);
+    }
+
+    public IRelayCommand TogglePerformanceCommand { get; }
 
     public ICommand OpenAboutCommand { get; }
     public ICommand SaveSettingsCommand { get; }
@@ -176,6 +221,7 @@ internal sealed class MainWindowViewModel : ObservableObject, ILanguageAware
 
         SetLaunchModeCommand = new RelayCommand<LaunchMode>(mode => SelectedLaunchMode = mode);
 
+        TogglePerformanceCommand = new RelayCommand(() => PerformanceMode = !PerformanceMode);
         OpenAboutCommand = new RelayCommand(OpenAbout);
         SaveSettingsCommand = new RelayCommand(SaveSettings);
         SaveAndLaunchSettingsCommand = new RelayCommand(SaveAndLaunchSettings);
@@ -185,6 +231,7 @@ internal sealed class MainWindowViewModel : ObservableObject, ILanguageAware
 
         _pageFactories = new()
         {
+            ["home"] = () => new HomeViewModel(this, GetSharedQuickPlay()),
             ["integrations"] = () => new IntegrationsViewModel(),
             ["bootstrapper"] = () => new BootstrapperViewModel(),
             ["linuxsettings"] = () => new LinuxSettingsViewModel(),
@@ -194,16 +241,21 @@ internal sealed class MainWindowViewModel : ObservableObject, ILanguageAware
             ["appearance"] = () => new AppearanceViewModel(),
             ["globalsettings"] = () => new GlobalSettingsViewModel(),
             ["shortcuts"] = () => new ShortcutsViewModel(),
-            ["quickplay"] = () => new QuickPlayViewModel(),
+            ["quickplay"] = () => GetSharedQuickPlay(),
             ["channels"] = () => new ChannelViewModel(),
             ["globalsettingseditor"] = () => new GlobalSettingsEditorViewModel(this),
             ["fastflageditor"] = () => new FastFlagEditorViewModel(this),
             ["communitymods"] = () => new CommunityModsViewModel(),
             ["modgenerator"] = () => new ModGeneratorViewModel(),
             ["custommods"] = () => new ModsViewModel(),
-            ["fleasion"] = () => new FleasionViewModel()
+            ["fleasion"] = () => new FleasionViewModel(),
+            ["optimizer"] = () => new OptimizerViewModel(),
+            ["shaders"] = () => new ShadersViewModel(),
+            ["gameflags"] = () => new GameFlagsViewModel(),
+            ["console"] = () => new ConsoleViewModel()
         };
 
+        NavigateToHomeCommand = new RelayCommand(() => Navigate("home", () => Strings.Menu_Home_Title, () => Strings.Menu_Home_Description, _pageFactories["home"]));
         NavigateToIntegrationsCommand = new RelayCommand(() => Navigate("integrations", () => Strings.Menu_Integrations_Title, () => Strings.Menu_Integrations_Description, _pageFactories["integrations"]));
         NavigateToBootstrapperCommand = new RelayCommand(() => Navigate("bootstrapper", () => Strings.Menu_Bootstrapper_Title, () => Strings.Menu_Bootstrapper_Description, _pageFactories["bootstrapper"]));
         NavigateToLinuxSettingsCommand = new RelayCommand(() => Navigate("linuxsettings", () => Strings.Menu_LinuxSettings_Title, null, _pageFactories["linuxsettings"]));
@@ -216,6 +268,12 @@ internal sealed class MainWindowViewModel : ObservableObject, ILanguageAware
         NavigateToQuickPlayCommand = new RelayCommand(() => Navigate("quickplay", () => Strings.Menu_QuickPlay_Title, () => Strings.Menu_QuickPlay_Description, _pageFactories["quickplay"]));
         NavigateToChannelsCommand = new RelayCommand(() => Navigate("channels", () => Strings.Common_Deployment, () => Strings.Menu_Channel_Description, _pageFactories["channels"]));
         NavigateToFleasionCommand = new RelayCommand(() => Navigate("fleasion", () => Strings.Menu_Fleasion_Title, () => Strings.Menu_Fleasion_Description, _pageFactories["fleasion"]));
+        NavigateToOptimizerCommand = new RelayCommand(() => Navigate("optimizer", () => Strings.Menu_Optimizer_Title, () => Strings.Menu_Optimizer_Description, _pageFactories["optimizer"]));
+        NavigateToShadersCommand = new RelayCommand(() => Navigate("shaders", () => Strings.Menu_Shaders_Title, () => Strings.Menu_Shaders_Description, _pageFactories["shaders"]));
+        NavigateToGameFlagsCommand = new RelayCommand(() => Navigate("gameflags", () => Strings.Menu_GameFlags_Title, () => Strings.Menu_GameFlags_Description, _pageFactories["gameflags"]));
+        NavigateToConsoleCommand = new RelayCommand(() => Navigate("console", () => Strings.Menu_Console_Title, () => Strings.Menu_Console_Description, _pageFactories["console"]));
+
+        Froststrap.FastFlags.PerformanceMode.Changed += OnPerformanceModeChanged;
 
         NavigateToGlobalSettingsEditorCommand = new RelayCommand(() =>
         {
@@ -265,7 +323,7 @@ internal sealed class MainWindowViewModel : ObservableObject, ILanguageAware
         if (lastPageName != null)
             NavigateToLastPage(lastPageName);
         else
-            NavigateToIntegrationsCommand.Execute(null);
+            NavigateToHomeCommand.Execute(null);
 
         SelectedLaunchMode = App.State.Prop.LastLaunchMode;
     }
@@ -291,6 +349,10 @@ internal sealed class MainWindowViewModel : ObservableObject, ILanguageAware
     }
 
     private static readonly HashSet<string> UncachedPages = ["custommods"];
+
+    private QuickPlayViewModel? _sharedQuickPlay;
+
+    private QuickPlayViewModel GetSharedQuickPlay() => _sharedQuickPlay ??= new QuickPlayViewModel();
 
     private readonly Dictionary<string, object> _pageCache = [];
 
@@ -351,6 +413,9 @@ internal sealed class MainWindowViewModel : ObservableObject, ILanguageAware
     {
         switch (pageTypeName)
         {
+            case "Froststrap.UI.ViewModels.Settings.HomeViewModel":
+                NavigateToHomeCommand.Execute(null);
+                break;
             case "Froststrap.UI.ViewModels.Settings.IntegrationsViewModel":
                 NavigateToIntegrationsCommand.Execute(null);
                 break;
@@ -398,6 +463,18 @@ internal sealed class MainWindowViewModel : ObservableObject, ILanguageAware
             case "Froststrap.UI.ViewModels.Settings.FleasionViewModel":
                 NavigateToFleasionCommand.Execute(null);
                 break;
+            case "Froststrap.UI.ViewModels.Settings.OptimizerViewModel":
+                NavigateToOptimizerCommand.Execute(null);
+                break;
+            case "Froststrap.UI.ViewModels.Settings.ShadersViewModel":
+                NavigateToShadersCommand.Execute(null);
+                break;
+            case "Froststrap.UI.ViewModels.Settings.GameFlagsViewModel":
+                NavigateToGameFlagsCommand.Execute(null);
+                break;
+            case "Froststrap.UI.ViewModels.Settings.ConsoleViewModel":
+                NavigateToConsoleCommand.Execute(null);
+                break;
             case "Froststrap.UI.ViewModels.Settings.RegionSelectorViewModel":
                 NavigateToQuickPlayCommand.Execute(null);
                 break;
@@ -409,7 +486,7 @@ internal sealed class MainWindowViewModel : ObservableObject, ILanguageAware
                     NavigateToGlobalSettingsEditorCommand.Execute(null);
                 break;
             default:
-                NavigateToIntegrationsCommand.Execute(null);
+                NavigateToHomeCommand.Execute(null);
                 break;
         }
     }

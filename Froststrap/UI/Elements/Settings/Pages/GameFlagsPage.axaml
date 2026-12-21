@@ -1,0 +1,48 @@
+<!--
+SPDX-FileCopyrightText: 2026 HoleStrap
+
+SPDX-License-Identifier: MPL-2.0
+-->
+
+<UserControl
+    x:Class="Froststrap.UI.Elements.Settings.Pages.GameFlagsPage"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Froststrap.UI.Elements.Controls"
+    xmlns:l="using:Froststrap.UI.Localisation"
+    xmlns:vm="using:Froststrap.UI.ViewModels.Settings"
+    x:DataType="vm:GameFlagsViewModel">
+    <ScrollViewer
+        Grid.Row="1"
+        VerticalScrollBarVisibility="Hidden"
+        IsScrollInertiaEnabled="True">
+        <StackPanel Margin="14,10">
+            <controls:SectionHeader
+                Title="{l:Tr Menu_GameFlags_Title}"
+                Description="{l:Tr Menu_GameFlags_Description}"
+                Margin="0,4,0,4" />
+
+            <controls:OptionControl
+                Header="{l:Tr Menu_GameFlags_Select_Title}"
+                Description="{l:Tr Menu_GameFlags_Select_Description}">
+                <ComboBox
+                    MinWidth="260"
+                    ItemsSource="{Binding GamePresets, Mode=OneTime}"
+                    SelectedItem="{Binding SelectedGamePreset, Mode=TwoWay}" />
+            </controls:OptionControl>
+
+            <Button
+                HorizontalAlignment="Left"
+                Margin="0,8,0,8"
+                Classes="accent"
+                Content="{l:Tr Menu_GameFlags_Apply}"
+                Command="{Binding ApplyGamePresetCommand}" />
+
+            <TextBlock
+                Text="{Binding FlagStatus}"
+                FontSize="12"
+                FontWeight="SemiBold"
+                TextWrapping="Wrap" />
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

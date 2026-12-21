@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Froststrap
+﻿// SPDX-FileCopyrightText: 2026 Froststrap
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -6,6 +6,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Markup.Xaml.Styling;
+using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Styling;
@@ -15,6 +17,7 @@ using Froststrap.Clients;
 using Froststrap.Clients.Model;
 using Froststrap.Clients.Registry;
 using Froststrap.Clients.Runtime;
+using Froststrap.FastFlags;
 using Froststrap.Integrations;
 using Froststrap.UI.Elements.Base;
 using Froststrap.UI.Utility;
@@ -410,6 +413,78 @@ internal sealed partial class App : Application
         });
     }
 
+    private static readonly Dictionary<string, string> ConsoleGlassBrushColors = new()
+    {
+        ["ControlFillColorDefaultBrush"] = "#24FFFFFF",
+        ["ControlFillColorSecondaryBrush"] = "#1CFFFFFF",
+        ["ControlFillColorTertiaryBrush"] = "#12FFFFFF",
+        ["ControlFillColorDisabledBrush"] = "#0AFFFFFF",
+        ["ControlAltFillColorSecondaryBrush"] = "#12FFFFFF",
+        ["ControlAltFillColorTertiaryBrush"] = "#0CFFFFFF",
+        ["CardBackgroundFillColorDefaultBrush"] = "#59202020",
+        ["CardBackgroundFillColorSecondaryBrush"] = "#401A1A1A",
+        ["LayerFillColorDefaultBrush"] = "#2EFFFFFF",
+        ["SolidBackgroundFillColorBaseBrush"] = "#A6141414",
+        ["SolidBackgroundFillColorSecondaryBrush"] = "#A6141414",
+        ["SolidBackgroundFillColorTertiaryBrush"] = "#801C1C1C",
+        ["SolidBackgroundFillColorQuarternaryBrush"] = "#661C1C1C",
+        ["AcrylicBackgroundFillColorDefaultBrush"] = "#731A1A1A",
+        ["AcrylicBackgroundFillColorBaseBrush"] = "#731A1A1A",
+        ["ControlStrokeColorDefaultBrush"] = "#26FFFFFF",
+        ["CardStrokeColorDefaultBrush"] = "#26FFFFFF",
+        ["DividerStrokeColorDefaultBrush"] = "#18FFFFFF",
+        ["SubtleFillColorSecondaryBrush"] = "#18FFFFFF",
+        ["SubtleFillColorTertiaryBrush"] = "#26FFFFFF",
+        ["TextControlBackground"] = "#401C1C1C",
+        ["TextControlBackgroundPointerOver"] = "#4D242424",
+        ["TextControlBackgroundFocused"] = "#662A2A2A",
+        ["ComboBoxBackground"] = "#401C1C1C",
+        ["ComboBoxBackgroundPointerOver"] = "#4D242424",
+        ["ComboBoxDropDownBackground"] = "#F0141414"
+    };
+
+    private static StyleInclude? _consoleControlsStyle;
+
+    /// <summary>
+    /// Applies the console glass styles and resources for the new UI, or removes them for the old UI.
+    /// </summary>
+    public static void ApplyUiMode()
+    {
+        var app = Application.Current;
+        if (app is null)
+            return;
+
+        bool legacy = Settings.Prop.LegacyUi;
+
+        if (legacy)
+        {
+            foreach (string key in ConsoleGlassBrushColors.Keys)
+                app.Resources.Remove(key);
+
+            app.Resources.Remove("ControlCornerRadius");
+            app.Resources.Remove("OverlayCornerRadius");
+
+            if (_consoleControlsStyle is not null && app.Styles.Contains(_consoleControlsStyle))
+                app.Styles.Remove(_consoleControlsStyle);
+        }
+        else
+        {
+            foreach (var pair in ConsoleGlassBrushColors)
+                app.Resources[pair.Key] = new SolidColorBrush(Color.Parse(pair.Value));
+
+            app.Resources["ControlCornerRadius"] = new CornerRadius(10);
+            app.Resources["OverlayCornerRadius"] = new CornerRadius(16);
+
+            _consoleControlsStyle ??= new StyleInclude(new Uri("avares://Froststrap/App.axaml"))
+            {
+                Source = new Uri("avares://Froststrap/UI/AppThemes/ConsoleControls.axaml")
+            };
+
+            if (!app.Styles.Contains(_consoleControlsStyle))
+                app.Styles.Add(_consoleControlsStyle);
+        }
+    }
+
     public static void ApplyAnimationSettings()
     {
         var app = Application.Current;
@@ -578,6 +653,25 @@ internal sealed partial class App : Application
         Settings.Load();
         State.Load();
 
+        if (!State.Prop.NewUiMigrationDone)
+        {
+            bool settingsExisted = Settings.IsSaved;
+            bool stateExisted = State.IsSaved;
+
+            if (settingsExisted)
+            {
+                Settings.Prop.Theme = Theme.HoleStrap;
+                Settings.Prop.LegacyUi = false;
+                Settings.Save();
+            }
+
+            State.Prop.NewUiMigrationDone = true;
+            if (stateExisted)
+                State.Save();
+
+            Logger.Info("Applied the new UI defaults for existing installs (one-time migration)");
+        }
+
         if (Settings.Prop.Theme == Theme.Custom && Settings.Prop.BackgroundType == BackgroundMode.Image)
         {
             Settings.Prop.Theme = Theme.Image;
@@ -592,6 +686,7 @@ internal sealed partial class App : Application
             Settings.Save();
         }
 
+        ApplyUiMode();
         AvaloniaWindow.ApplyTheme();
 
         if (PlatformSettings is { } platformSettings)
@@ -612,6 +707,8 @@ internal sealed partial class App : Application
                 _ = Integrations.AccountManager.AccountManager.Shared;
 
                 FastFlags.Load();
+                if (Settings.Prop.MasterFastFlagSettings.Count > 0)
+                    MasterFastFlagSettings.Apply();
                 GlobalSettings.Load();
 
                 Clients.Player.SettingsSync?.Load();
