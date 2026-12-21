@@ -128,7 +128,7 @@ namespace Froststrap.Integrations
                 },
                 Buttons =
                 [
-                    new Button { Label = "GitHub", Url = "https://github.com/Abeg-Ashford/HoleStrap" },
+                    new Button { Label = "GitHub", Url = "https://github.com/ademabatouy08-creator/holetrap" },
                     new Button { Label = "Discord", Url = "https://discord.gg/KdR9vpRcUN" }
                 ]
             };

@@ -40,8 +40,8 @@ namespace Froststrap;
 
 internal sealed class UpdaterManager(bool includePrerelease = false)
 {
-    // Maybe will change to our own API backend at some point in the future
-    private const string UpdateRepository = "https://github.com/Froststrap/packages";
+    // HoleStrap publishes its own Velopack update feed in each GitHub release.
+    private static readonly string UpdateRepository = $"https://github.com/{ProjectInfo.Repository}";
 
     private readonly UpdateManager manager = CreateManager(includePrerelease);
 

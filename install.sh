@@ -8,7 +8,7 @@
 
 set -euo pipefail
 
-REPO="Abeg-Ashford/HoleStrap"
+REPO="ademabatouy08-creator/holetrap"
 APP_NAME="HoleStrap"
 INSTALL_DIR="$HOME/.local/share/holestrap"
 APPIMAGE="$INSTALL_DIR/holestrap.AppImage"

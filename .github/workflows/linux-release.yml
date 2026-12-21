@@ -71,3 +71,34 @@ jobs:
             gh release create "$GITHUB_REF_NAME" --title "HoleStrap $GITHUB_REF_NAME" \
               --notes "HoleStrap $GITHUB_REF_NAME"
           gh release upload "$GITHUB_REF_NAME" "$appimage" install.sh --clobber
+
+      - name: Upload Velopack update feed
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          vpk upload github \
+            --repoUrl "https://github.com/${{ github.repository }}" \
+            --token "${{ github.token }}" \
+            --channel linux-x86_64 \
+            --channelAlias linux-x64 \
+            --outputDir .build/velopack \
+            --tag "$GITHUB_REF_NAME" \
+            --releaseName "HoleStrap $GITHUB_REF_NAME" \
+            --merge
+
+      - name: Upload Linux packages
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          assets="$(mktemp -d)"
+          appimage="$(find .build/velopack -maxdepth 1 -type f -name '*.AppImage' | head -n 1)"
+          cp "$appimage" "$assets/HoleStrap-linux-x64.AppImage"
+          deb="$(find .build/dist -maxdepth 1 -type f -name '*.deb' | head -n 1)"
+          [ -z "$deb" ] || cp "$deb" "$assets/HoleStrap-linux-x64.deb"
+          rpm="$(find .build/dist -maxdepth 1 -type f -name '*.rpm' | head -n 1)"
+          [ -z "$rpm" ] || cp "$rpm" "$assets/HoleStrap-linux-x64.rpm"
+          pkg="$(find .build/dist -maxdepth 1 -type f -name '*.pkg.tar.zst' | head -n 1)"
+          [ -z "$pkg" ] || cp "$pkg" "$assets/HoleStrap-linux-x64-archlinux.pkg.tar.zst"
+          gh release upload "$GITHUB_REF_NAME" install.sh "$assets"/* --clobber

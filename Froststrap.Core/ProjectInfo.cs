@@ -9,7 +9,7 @@ namespace Froststrap
         public const string Name = "HoleStrap";
 
         // Fork of https://github.com/Froststrap/Froststrap — credits and upstream stay intact.
-        public const string Repository = "Abeg-Ashford/HoleStrap";
+        public const string Repository = "ademabatouy08-creator/holetrap";
 
         public const string RemoteDataUrl = "https://raw.githubusercontent.com/Froststrap/config/refs/heads/main/Data.json";
 

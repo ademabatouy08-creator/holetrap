@@ -130,7 +130,7 @@ SPDX-License-Identifier: MPL-2.0
                     Icon="SquareArrowOutUpRight"
                     Content="{l:Tr Menu_About_GithubRepository}"
                     Command="{x:Static gv:GlobalViewModel.OpenWebpageCommand}"
-                    CommandParameter="https://github.com/Abeg-Ashford/HoleStrap" />
+                    CommandParameter="https://github.com/ademabatouy08-creator/holetrap" />
 
                 <controls:IconButton
                     FontWeight="SemiBold"
@@ -150,7 +150,7 @@ SPDX-License-Identifier: MPL-2.0
                     Icon="Flag"
                     Content="{l:Tr Menu_About_ReportIssue}"
                     Command="{x:Static gv:GlobalViewModel.OpenWebpageCommand}"
-                    CommandParameter="https://github.com/Abeg-Ashford/HoleStrap/issues" />
+                    CommandParameter="https://github.com/ademabatouy08-creator/holetrap/issues" />
 
                 <controls:IconButton
                     FontWeight="SemiBold"
