@@ -26,6 +26,9 @@ jobs:
           targets: x86_64-unknown-linux-gnu
           components: rust-src
 
+      - name: Install Linux build dependencies
+        run: sudo apt-get update && sudo apt-get install -y libdbus-1-dev pkg-config
+
       - name: Cache Rust build output
         uses: Swatinem/rust-cache@v2
         with:
