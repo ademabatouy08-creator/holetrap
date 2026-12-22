@@ -443,7 +443,7 @@ internal sealed partial class App : Application
         ["ComboBoxDropDownBackground"] = "#F0141414"
     };
 
-    private static StyleInclude? _consoleControlsStyle;
+    private static Froststrap.UI.AppThemes.ConsoleControls? _consoleControlsStyle;
 
     /// <summary>
     /// Applies the console glass styles and resources for the new UI, or removes them for the old UI.
@@ -475,10 +475,7 @@ internal sealed partial class App : Application
             app.Resources["ControlCornerRadius"] = new CornerRadius(10);
             app.Resources["OverlayCornerRadius"] = new CornerRadius(16);
 
-            _consoleControlsStyle ??= new StyleInclude(new Uri("avares://Froststrap/App.axaml"))
-            {
-                Source = new Uri("avares://Froststrap/UI/AppThemes/ConsoleControls.axaml")
-            };
+            _consoleControlsStyle ??= new Froststrap.UI.AppThemes.ConsoleControls();
 
             if (!app.Styles.Contains(_consoleControlsStyle))
                 app.Styles.Add(_consoleControlsStyle);
