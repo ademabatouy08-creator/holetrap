@@ -109,6 +109,28 @@ internal sealed class Migrations
             App.Settings.Prop.SelectedBackdrop = WindowsBackdrops.None;
         }
 
+        // HoleStrap 2.0.18: older performance presets forced Sober's OpenGL mode, which
+        // fails to compile Roblox's shaders on common NVIDIA drivers and leaves a black
+        // game window. Switch existing installs back to Vulkan (Sober's default).
+        if (OperatingSystem.IsLinux()
+            && Utility.Versioning.CompareVersions(existingVer, "2.0.18") == VersionComparison.LessThan)
+        {
+            try
+            {
+                var soberSettings = App.Clients.Player.SettingsSync;
+                if (soberSettings is { Loaded: true } && soberSettings.GetPreset("UseOpengl") == "true")
+                {
+                    soberSettings.SetPreset("UseOpengl", false);
+                    soberSettings.Save();
+                    App.Logger.Info("Migration: disabled Sober OpenGL mode to fix the black screen (using Vulkan).");
+                }
+            }
+            catch (Exception ex)
+            {
+                App.Logger.Warn($"Migration: failed to update Sober settings: {ex.Message}");
+            }
+        }
+
         App.State.Prop.LastMigratedVersion = currentVer;
         App.State.Save();
 

@@ -72,12 +72,16 @@ internal static class SoberGraphicsPresets
             ["FIntDebugForceMSAASamples"] = 4
         });
 
+    // OpenGL mode in Sober fails to compile Roblox's GLSL shaders on several NVIDIA
+    // drivers (C7011 implicit cast errors), which results in a black game window.
+    // Vulkan is Sober's default and renders those shaders cleanly, so presets must
+    // never force OpenGL on users. It stays available as an opt-in in Linux settings.
     public static readonly SoberGraphicsPreset Potato = new(
         "potato",
         "Potato",
         "Rescue mode for very weak GPUs: lowest everything, no grass, frozen lighting, aggressive geometry LOD.",
         "performance",
-        UseOpenGl: true,
+        UseOpenGl: false,
         EnableGamemode: true,
         new Dictionary<string, object>
         {
@@ -97,7 +101,7 @@ internal static class SoberGraphicsPresets
         "Dirty Roblox",
         "Potato mode with a dirty twist: absolute minimum graphics, no grass, frozen lighting, aggressive geometry LOD.",
         "performance",
-        UseOpenGl: true,
+        UseOpenGl: false,
         EnableGamemode: true,
         Potato.Flags);
 

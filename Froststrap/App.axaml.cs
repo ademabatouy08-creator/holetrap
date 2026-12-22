@@ -731,7 +731,10 @@ internal sealed partial class App : Application
 
         // HoleStrap must always update to the newest release on startup.
         if (Settings.Prop.UpdateChecks == UpdateCheck.Disabled)
+        {
             Settings.Prop.UpdateChecks = UpdateCheck.Stable;
+            Settings.Save();
+        }
 
         _ = Task.Run(async () =>
         {
