@@ -71,7 +71,6 @@ jobs:
             --repoUrl "https://github.com/${{ github.repository }}" \
             --token "${{ github.token }}" \
             --channel linux-x86_64 \
-            --channelAlias linux-x64 \
             --outputDir .build/velopack \
             --tag "$GITHUB_REF_NAME" \
             --releaseName "HoleStrap $GITHUB_REF_NAME" \
@@ -83,8 +82,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           assets="$(mktemp -d)"
-          appimage="$(find .build/velopack -maxdepth 1 -type f -name '*.AppImage' | head -n 1)"
-          cp "$appimage" "$assets/HoleStrap-linux-x64.AppImage"
           deb="$(find .build/dist -maxdepth 1 -type f -name '*.deb' | head -n 1)"
           [ -z "$deb" ] || cp "$deb" "$assets/HoleStrap-linux-x64.deb"
           rpm="$(find .build/dist -maxdepth 1 -type f -name '*.rpm' | head -n 1)"
