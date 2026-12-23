@@ -441,6 +441,12 @@ SPDX-License-Identifier: MPL-2.0
                         <ic:Lucide Icon="Sparkles" />
                     </ui:FANavigationViewItem.Icon>
                 </ui:FANavigationViewItem>
+
+                <ui:FANavigationViewItem Content="Lecteur de musique" Tag="musicplayer">
+                    <ui:FANavigationViewItem.Icon>
+                        <ic:Lucide Icon="Music" />
+                    </ui:FANavigationViewItem.Icon>
+                </ui:FANavigationViewItem>
             </ui:FANavigationView.MenuItems>
 
             <ui:FANavigationView.Content>

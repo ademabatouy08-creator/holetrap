@@ -61,6 +61,7 @@ internal sealed class MainWindowViewModel : ObservableObject, ILanguageAware
         ["custommods"] = LucideIconNames.List,
         ["modgenerator"] = LucideIconNames.PaintbrushVertical,
         ["fleasion"] = LucideIconNames.WandSparkles,
+        ["musicplayer"] = LucideIconNames.Music,
     };
 
     private object? _currentPage;
@@ -163,6 +164,7 @@ internal sealed class MainWindowViewModel : ObservableObject, ILanguageAware
     public IRelayCommand NavigateToPresetModsCommand { get; }
     public IRelayCommand NavigateToModGeneratorCommand { get; }
     public IRelayCommand NavigateToFleasionCommand { get; }
+    public IRelayCommand NavigateToMusicPlayerCommand { get; }
     public IRelayCommand NavigateToOptimizerCommand { get; }
     public IRelayCommand NavigateToShadersCommand { get; }
     public IRelayCommand NavigateToGameFlagsCommand { get; }
@@ -249,6 +251,7 @@ internal sealed class MainWindowViewModel : ObservableObject, ILanguageAware
             ["modgenerator"] = () => new ModGeneratorViewModel(),
             ["custommods"] = () => new ModsViewModel(),
             ["fleasion"] = () => new FleasionViewModel(),
+            ["musicplayer"] = () => new MusicPlayerViewModel(),
             ["optimizer"] = () => new OptimizerViewModel(),
             ["shaders"] = () => new ShadersViewModel(),
             ["gameflags"] = () => new GameFlagsViewModel(),
@@ -268,6 +271,7 @@ internal sealed class MainWindowViewModel : ObservableObject, ILanguageAware
         NavigateToQuickPlayCommand = new RelayCommand(() => Navigate("quickplay", () => Strings.Menu_QuickPlay_Title, () => Strings.Menu_QuickPlay_Description, _pageFactories["quickplay"]));
         NavigateToChannelsCommand = new RelayCommand(() => Navigate("channels", () => Strings.Common_Deployment, () => Strings.Menu_Channel_Description, _pageFactories["channels"]));
         NavigateToFleasionCommand = new RelayCommand(() => Navigate("fleasion", () => Strings.Menu_Fleasion_Title, () => Strings.Menu_Fleasion_Description, _pageFactories["fleasion"]));
+        NavigateToMusicPlayerCommand = new RelayCommand(() => Navigate("musicplayer", () => "Lecteur de musique", () => "Musique locale, liens SoundCloud/URL et contrôle Spotify.", _pageFactories["musicplayer"]));
         NavigateToOptimizerCommand = new RelayCommand(() => Navigate("optimizer", () => Strings.Menu_Optimizer_Title, () => Strings.Menu_Optimizer_Description, _pageFactories["optimizer"]));
         NavigateToShadersCommand = new RelayCommand(() => Navigate("shaders", () => Strings.Menu_Shaders_Title, () => Strings.Menu_Shaders_Description, _pageFactories["shaders"]));
         NavigateToGameFlagsCommand = new RelayCommand(() => Navigate("gameflags", () => Strings.Menu_GameFlags_Title, () => Strings.Menu_GameFlags_Description, _pageFactories["gameflags"]));

@@ -1,0 +1,97 @@
+<!--
+SPDX-FileCopyrightText: 2026 HoleStrap
+
+SPDX-License-Identifier: MPL-2.0
+-->
+
+<UserControl
+    x:Class="Froststrap.UI.Elements.Settings.Pages.MusicPlayerPage"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:Froststrap.UI.Elements.Controls"
+    xmlns:l="using:Froststrap.UI.Localisation"
+    xmlns:vm="using:Froststrap.UI.ViewModels.Settings"
+    xmlns:util="using:Froststrap.Utility"
+    x:DataType="vm:MusicPlayerViewModel">
+    <ScrollViewer VerticalScrollBarVisibility="Hidden" IsScrollInertiaEnabled="True">
+        <StackPanel Margin="14,10" Spacing="8">
+            <controls:SectionHeader
+                Title="Lecteur de musique"
+                Description="Joue tes musiques locales ou des liens (SoundCloud/URL). Spotify peut être contrôlé s'il est ouvert." />
+
+            <controls:Card Padding="16,12">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="{Binding NowPlaying}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Status}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="⏮" Command="{Binding PreviousCommand}" />
+                        <Button Content="Play / Pause" Command="{Binding PlayPauseCommand}" />
+                        <Button Content="⏭" Command="{Binding NextCommand}" />
+                        <Button Content="Stop" Command="{Binding StopCommand}" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="Volume" VerticalAlignment="Center" />
+                        <Slider Minimum="0" Maximum="100" Width="220" Value="{Binding Music.Volume, Mode=TwoWay}" />
+                        <TextBlock Text="{Binding Music.Volume, StringFormat={}{0:0}%}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </StackPanel>
+            </controls:Card>
+
+            <controls:SectionHeader Title="Ajouter de la musique" Description="Fichiers locaux ou lien (SoundCloud / URL audio directe)." />
+            <controls:Card Padding="16,12">
+                <StackPanel Spacing="8">
+                    <WrapPanel Orientation="Horizontal">
+                        <Button Margin="0,0,8,8" Content="Ajouter des fichiers..." Command="{Binding AddFilesCommand}" />
+                        <Button Margin="0,0,8,8" Content="Vider la file" Command="{Binding ClearCommand}" />
+                    </WrapPanel>
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <TextBox Grid.Column="0" Watermark="Colle un lien SoundCloud / URL audio..." Text="{Binding UrlInput, Mode=TwoWay}" />
+                        <Button Grid.Column="1" Content="Ajouter le lien" Command="{Binding AddUrlCommand}" />
+                    </Grid>
+                    <TextBlock
+                        Text="Astuce: les liens SoundCloud sont résolus via yt-dlp au moment de la lecture. Les liens Spotify ne peuvent pas être lus directement (DRM) — utilise les contrôles Spotify ci-dessous."
+                        FontSize="12"
+                        Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </controls:Card>
+
+            <controls:SectionHeader Title="Spotify (contrôle)" Description="Contrôle Spotify s'il est ouvert sur ton PC (via playerctl)." />
+            <controls:Card Padding="16,12">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Content="Ouvrir Spotify" Command="{Binding OpenSpotifyCommand}" />
+                    <Button Content="⏮" Command="{Binding SpotifyPrevCommand}" />
+                    <Button Content="Play/Pause" Command="{Binding SpotifyPlayPauseCommand}" />
+                    <Button Content="⏭" Command="{Binding SpotifyNextCommand}" />
+                </StackPanel>
+            </controls:Card>
+
+            <controls:SectionHeader Title="File d'attente" Description="Clique sur un morceau pour le lancer." />
+            <controls:Card Padding="8,8">
+                <ItemsControl ItemsSource="{Binding Queue}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="util:MusicTrack">
+                            <Border Padding="8" Margin="0,0,0,4" Background="#10FFFFFF" CornerRadius="8">
+                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Display}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Kind}" FontSize="11" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Content="Play"
+                                            Command="{Binding $parent[UserControl].((vm:MusicPlayerViewModel)DataContext).PlayTrackCommand}"
+                                            CommandParameter="{Binding}" />
+                                    <Button Grid.Column="2" Content="Retirer"
+                                            Command="{Binding $parent[UserControl].((vm:MusicPlayerViewModel)DataContext).RemoveTrackCommand}"
+                                            CommandParameter="{Binding}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </controls:Card>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

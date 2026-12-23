@@ -1,0 +1,98 @@
+<UserControl
+    x:Class="Froststrap.UI.Elements.Controls.OverlayMenu"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:util="using:Froststrap.Utility"
+    xmlns:vm="using:Froststrap.UI.ViewModels.Settings"
+    IsVisible="False"
+    ZIndex="5000">
+    <Grid>
+        <Border Background="#A0000000" PointerPressed="OnBackdropPressed" />
+        <Border
+            Width="760"
+            MaxHeight="560"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            CornerRadius="16"
+            Padding="16"
+            Background="#EE1A1A1A"
+            BorderBrush="#40FFFFFF"
+            BorderThickness="1">
+            <Grid RowDefinitions="Auto,*" RowSpacing="10">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel>
+                        <TextBlock Text="HoleStrap Overlay" FontSize="20" FontWeight="Bold" />
+                        <TextBlock Text="Alt+G pour ouvrir/fermer. Musique, mods, skins et raccourcis." FontSize="12" Foreground="#CCFFFFFF" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="Fermer" Click="OnCloseClick" />
+                </Grid>
+
+                <TabControl Grid.Row="1">
+                    <TabItem Header="Musique">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Spacing="8" Margin="0,8,0,0">
+                                <TextBlock Text="{Binding NowPlaying}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Content="⏮" Command="{Binding PreviousCommand}" />
+                                    <Button Content="Play/Pause" Command="{Binding PlayPauseCommand}" />
+                                    <Button Content="⏭" Command="{Binding NextCommand}" />
+                                    <Button Content="Stop" Command="{Binding StopCommand}" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <TextBlock Text="Volume" VerticalAlignment="Center" />
+                                    <Slider Minimum="0" Maximum="100" Width="220" Value="{Binding Music.Volume, Mode=TwoWay}" />
+                                </StackPanel>
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <TextBox Grid.Column="0" Watermark="Lien SoundCloud / URL audio..." Text="{Binding UrlInput, Mode=TwoWay}" />
+                                    <Button Grid.Column="1" Content="Ajouter" Command="{Binding AddUrlCommand}" />
+                                </Grid>
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Content="Ajouter fichiers..." Command="{Binding AddFilesCommand}" />
+                                    <Button Content="Spotify Play/Pause" Command="{Binding SpotifyPlayPauseCommand}" />
+                                    <Button Content="Spotify Suivant" Command="{Binding SpotifyNextCommand}" />
+                                </StackPanel>
+                                <ItemsControl ItemsSource="{Binding Queue}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="util:MusicTrack">
+                                            <Border Padding="6" Margin="0,0,0,4" Background="#10FFFFFF" CornerRadius="6">
+                                                <Grid ColumnDefinitions="*,Auto">
+                                                    <TextBlock Text="{Binding Display}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                                    <Button Grid.Column="1" Content="Play"
+                                                            Command="{Binding $parent[UserControl].((vm:MusicPlayerViewModel)DataContext).PlayTrackCommand}"
+                                                            CommandParameter="{Binding}" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+
+                    <TabItem Header="Mods / Skins">
+                        <StackPanel Spacing="10" Margin="0,10,0,0">
+                            <TextBlock Text="Raccourcis rapides vers les réglages HoleStrap." TextWrapping="Wrap" />
+                            <WrapPanel>
+                                <Button Margin="0,0,8,8" Content="Ouvrir Mods" Click="OnOpenMods" />
+                                <Button Margin="0,0,8,8" Content="Ouvrir Skins / Apparence" Click="OnOpenAppearance" />
+                                <Button Margin="0,0,8,8" Content="Ouvrir Fleasion (mods fichiers)" Click="OnOpenFleasion" />
+                                <Button Margin="0,0,8,8" Content="Ouvrir Lecteur musique" Click="OnOpenMusic" />
+                            </WrapPanel>
+                            <TextBlock Text="Conseil: les 'skins' Roblox/HoleStrap se gèrent via Apparence/Bootstrapper/Mods. Le menu in-game réel (injecté dans Roblox fullscreen) n'est pas possible depuis HoleStrap; cet overlay marche dans la fenêtre HoleStrap (Alt+G)." FontSize="12" Foreground="#CCFFFFFF" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </TabItem>
+
+                    <TabItem Header="À propos">
+                        <StackPanel Spacing="8" Margin="0,10,0,0">
+                            <TextBlock Text="MVP overlay" FontWeight="SemiBold" />
+                            <TextBlock Text="• Alt+G: ouvrir/fermer" />
+                            <TextBlock Text="• Musique locale + liens (SoundCloud via yt-dlp, URLs directes)" />
+                            <TextBlock Text="• Contrôle Spotify (playerctl) si Spotify est ouvert" />
+                            <TextBlock Text="• Raccourcis Mods/Skins/Fleasion" />
+                        </StackPanel>
+                    </TabItem>
+                </TabControl>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

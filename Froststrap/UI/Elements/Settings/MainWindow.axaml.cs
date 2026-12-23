@@ -102,20 +102,25 @@ internal sealed partial class MainWindow : Base.AvaloniaWindow, ILanguageAware, 
             Background = Brushes.Transparent;
         }
         LanguageObservers.Track(this);
-#if DEBUG
         AddHandler(KeyDownEvent, OnPreviewKeyDown, Avalonia.Interactivity.RoutingStrategies.Tunnel);
     }
 
     private void OnPreviewKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.Key != Key.F3 || e.KeyModifiers != KeyModifiers.None)
+#if DEBUG
+        if (e.Key == Key.F3 && e.KeyModifiers == KeyModifiers.None)
+        {
+            if (this.FindControl<Grid>("RootGrid") is { } rootGrid)
+                PerformanceOverlay.Toggle(this, rootGrid);
+            e.Handled = true;
             return;
-
-        if (this.FindControl<Grid>("RootGrid") is { } rootGrid)
-            PerformanceOverlay.Toggle(this, rootGrid);
-
-        e.Handled = true;
+        }
 #endif
+        if (e.Key == Key.G && e.KeyModifiers == KeyModifiers.Alt)
+        {
+            ToggleOverlayMenu();
+            e.Handled = true;
+        }
     }
 
     public void OnLanguageChanged()
@@ -271,6 +276,24 @@ internal sealed partial class MainWindow : Base.AvaloniaWindow, ILanguageAware, 
         _searchOverlay = overlay;
         return overlay;
     }
+
+    private OverlayMenu EnsureOverlayMenu()
+    {
+        if (_overlayMenu != null)
+            return _overlayMenu;
+
+        var overlay = new OverlayMenu();
+        Grid.SetRow(overlay, 0);
+        Grid.SetRowSpan(overlay, 3);
+
+        if (this.FindControl<Grid>("RootGrid") is { } rootGrid)
+            rootGrid.Children.Add(overlay);
+
+        _overlayMenu = overlay;
+        return overlay;
+    }
+
+    public void ToggleOverlayMenu() => EnsureOverlayMenu().Toggle();
 
     public void ShowCommunityModInfo(CommunityMod mod)
     {
@@ -444,6 +467,7 @@ internal sealed partial class MainWindow : Base.AvaloniaWindow, ILanguageAware, 
             "quickplay" => () => _viewModel?.NavigateToQuickPlayCommand.Execute(null),
             "channels" => () => _viewModel?.NavigateToChannelsCommand.Execute(null),
             "fleasion" => () => _viewModel?.NavigateToFleasionCommand.Execute(null),
+            "musicplayer" => () => _viewModel?.NavigateToMusicPlayerCommand.Execute(null),
             "optimizer" => () => _viewModel?.NavigateToOptimizerCommand.Execute(null),
             "shaders" => () => _viewModel?.NavigateToShadersCommand.Execute(null),
             "gameflags" => () => _viewModel?.NavigateToGameFlagsCommand.Execute(null),
@@ -466,6 +490,7 @@ internal sealed partial class MainWindow : Base.AvaloniaWindow, ILanguageAware, 
         ["shortcuts"] = (() => Strings.Common_Shortcuts, LucideIconNames.Link2),
         ["channels"] = (() => Strings.Common_Deployment, LucideIconNames.HardDriveUpload),
         ["fleasion"] = (() => Strings.Menu_Fleasion_Title, LucideIconNames.WandSparkles),
+        ["musicplayer"] = (() => "Lecteur de musique", LucideIconNames.Music),
         ["optimizer"] = (() => Strings.Menu_Optimizer_Title, LucideIconNames.Wrench),
         ["shaders"] = (() => Strings.Menu_Shaders_Title, LucideIconNames.WandSparkles),
         ["gameflags"] = (() => Strings.Menu_GameFlags_Title, LucideIconNames.Gamepad2),
@@ -659,6 +684,7 @@ internal sealed partial class MainWindow : Base.AvaloniaWindow, ILanguageAware, 
         ModGeneratorViewModel => new ModGeneratorPage(),
         ModsViewModel => new ModsPage(),
         FleasionViewModel => new FleasionPage(),
+        MusicPlayerViewModel => new MusicPlayerPage(),
         _ => null
     };
 
