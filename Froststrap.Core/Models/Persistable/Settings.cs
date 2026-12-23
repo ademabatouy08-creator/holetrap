@@ -114,6 +114,7 @@ namespace Froststrap.Models.Persistable
         // Linux Settings page
         public bool CustomStretchEnabled { get; set; }
         public string CustomStretchResolution { get; set; } = "1280x960";
+        public string CustomStretchFilter { get; set; } = "fsr";
         public bool PerformanceMode { get; set; }
         public Dictionary<string, string> MasterFastFlagSettings { get; set; } = new(StringComparer.OrdinalIgnoreCase);
         public bool EnableWebView2 { get; set; } = true;

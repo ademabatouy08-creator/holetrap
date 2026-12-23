@@ -81,6 +81,13 @@ SPDX-License-Identifier: MPL-2.0
                         FontSize="12"
                         FontWeight="SemiBold"
                         TextWrapping="Wrap" />
+                    <TextBlock Text="Qualité / filtre (gamescope)" />
+                    <ComboBox
+                        ItemsSource="{Binding StretchFilters}"
+                        SelectedValue="{Binding CustomStretchFilter, Mode=TwoWay}"
+                        SelectedValueBinding="{Binding Value}"
+                        DisplayMemberBinding="{Binding Label}"
+                        IsEnabled="{Binding CustomStretchEnabled}" />
                     <ItemsControl ItemsSource="{Binding StretchPresets}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>

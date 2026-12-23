@@ -82,6 +82,19 @@ internal sealed class SoberLauncher(IClientLayout layout, FlatpakProcessService 
     /// Stops a gamescope instance that HoleStrap started for Sober before, so a new
     /// stretch resolution is not hidden behind the old fullscreen window.
     /// </summary>
+    private static string NormalizeStretchFilter(string? filter)
+    {
+        return (filter ?? string.Empty).Trim().ToLowerInvariant() switch
+        {
+            "fsr" => "fsr",
+            "nis" => "nis",
+            "linear" => "linear",
+            "nearest" => "nearest",
+            "pixel" => "pixel",
+            _ => "fsr"
+        };
+    }
+
     private static void KillPreviousGamescope()
     {
         if (!OperatingSystem.IsLinux())
@@ -178,6 +191,13 @@ internal sealed class SoberLauncher(IClientLayout layout, FlatpakProcessService 
             "-S", "stretch",
             "-f",
         };
+
+        string filter = NormalizeStretchFilter(App.Settings.Prop.CustomStretchFilter);
+        if (!string.IsNullOrEmpty(filter))
+        {
+            options.Add("-F");
+            options.Add(filter);
+        }
 
         // On Hyprland/Wayland, run gamescope as a native Wayland client (default backend)
         // and expose its Wayland socket so Sober can use it for stable pointer lock.

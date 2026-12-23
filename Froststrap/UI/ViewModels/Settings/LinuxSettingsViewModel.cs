@@ -13,6 +13,7 @@ using Froststrap.Clients.Contracts;
 namespace Froststrap.UI.ViewModels.Settings;
 
 internal sealed record StretchPreset(string Label, string Resolution);
+internal sealed record StretchFilterOption(string Label, string Value);
 
 internal sealed class LinuxSettingsViewModel : NotifyPropertyChangedViewModel
 {
@@ -151,6 +152,30 @@ internal sealed class LinuxSettingsViewModel : NotifyPropertyChangedViewModel
 
     public ObservableCollection<StretchPreset> StretchPresets { get; } = [];
 
+    public ObservableCollection<StretchFilterOption> StretchFilters { get; } =
+    [
+        new("FSR (net, recommandé)", "fsr"),
+        new("NIS (net, NVIDIA)", "nis"),
+        new("Linear (lisse)", "linear"),
+        new("Nearest (pixelisé)", "nearest"),
+        new("Pixel", "pixel"),
+    ];
+
+    public string CustomStretchFilter
+    {
+        get => App.Settings.Prop.CustomStretchFilter;
+        set
+        {
+            string v = (value ?? "fsr").Trim().ToLowerInvariant();
+            if (App.Settings.Prop.CustomStretchFilter == v)
+                return;
+            App.Settings.Prop.CustomStretchFilter = v;
+            App.Settings.Save();
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(CurrentStretchInfo));
+        }
+    }
+
     public IRelayCommand<string> ApplyStretchPresetCommand { get; }
 
     public string CurrentStretchInfo
@@ -169,6 +194,7 @@ internal sealed class LinuxSettingsViewModel : NotifyPropertyChangedViewModel
                 Strings.Menu_LinuxSettings_CustomStretch_Aspect,
                 aspect,
                 stretch.ToString("0.00", CultureInfo.CurrentCulture));
+            value += $"  • filtre: {App.Settings.Prop.CustomStretchFilter}";
             if (Math.Abs(stretch - 1.0) < 0.03)
                 value += "  ⚠ " + Strings.Menu_LinuxSettings_CustomStretch_NoStretch;
             return value;
