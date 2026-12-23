@@ -48,7 +48,7 @@ SPDX-License-Identifier: MPL-2.0
                     </WrapPanel>
 
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                        <TextBox Grid.Column="0" Watermark="Colle un lien SoundCloud / URL audio..." Text="{Binding UrlInput, Mode=TwoWay}" />
+                        <TextBox Grid.Column="0" PlaceholderText="Colle un lien SoundCloud / URL audio..." Text="{Binding UrlInput, Mode=TwoWay}" />
                         <Button Grid.Column="1" Content="Ajouter le lien" Command="{Binding AddUrlCommand}" />
                     </Grid>
                     <TextBlock
