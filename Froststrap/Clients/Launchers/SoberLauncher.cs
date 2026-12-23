@@ -179,23 +179,12 @@ internal sealed class SoberLauncher(IClientLayout layout, FlatpakProcessService 
             "-f",
         };
 
-        // On Hyprland/Wayland, gamescope's default xdg backend can deadlock pointer lock
-        // when Roblox grabs the mouse to rotate the camera (view freezes then snaps back).
-        // Nesting through SDL on the X11 socket keeps relative mouse motion stable.
-        // Avoid --force-grab-cursor here: on the SDL backend it can make the cursor snap
-        // back / produce odd frame pacing on some setups.
-        if (waylandSession && hasX11)
-        {
-            options.Add("--backend");
-            options.Add("sdl");
-        }
-        else if (waylandSession)
-        {
-            // Pure Wayland (no X11): expose a Wayland socket and force cursor grab as a
-            // best-effort fallback.
+        // On Hyprland/Wayland, run gamescope as a native Wayland client (default backend)
+        // and expose its Wayland socket so Sober can use it for stable pointer lock.
+        // Avoid --force-grab-cursor: it can make the camera snap back on some setups.
+        // (The old SDL/X11 nesting avoided a pointer-lock freeze but caused tearing.)
+        if (waylandSession)
             options.Add("--expose-wayland");
-            options.Add("--force-grab-cursor");
-        }
 
         string arguments = $"{string.Join(' ', options)} -- flatpak run {FlatpakEnvArgs} {flatpakId} {commandLine}";
         App.Logger.Debug($"Gamescope stretch command: {gamescope} {arguments}");
