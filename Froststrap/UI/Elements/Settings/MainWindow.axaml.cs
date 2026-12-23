@@ -74,6 +74,7 @@ internal sealed partial class MainWindow : Base.AvaloniaWindow, ILanguageAware, 
     private readonly SearchIndexBuilder _searchIndexBuilder = new();
     private bool _isIndexingAllPagesStarted;
     private SearchDialog? _searchOverlay;
+    private OverlayMenu? _overlayMenu;
     private readonly ConditionalWeakTable<object, Control> _pageViews = new();
     private EventHandler? _remoteDataHandler;
 
