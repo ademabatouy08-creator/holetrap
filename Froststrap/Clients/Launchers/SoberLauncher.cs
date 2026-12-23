@@ -165,12 +165,47 @@ internal sealed class SoberLauncher(IClientLayout layout, FlatpakProcessService 
         }
 
         (int outputWidth, int outputHeight) = ResolveOutputResolution();
-        string arguments = $"-w {width} -h {height} -W {outputWidth} -H {outputHeight} -S stretch -f -- flatpak run {FlatpakEnvArgs} {flatpakId} {commandLine}";
+
+        bool waylandSession = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WAYLAND_DISPLAY"));
+        bool hasX11 = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DISPLAY"));
+
+        var options = new List<string>
+        {
+            "-w", width.ToString(CultureInfo.InvariantCulture),
+            "-h", height.ToString(CultureInfo.InvariantCulture),
+            "-W", outputWidth.ToString(CultureInfo.InvariantCulture),
+            "-H", outputHeight.ToString(CultureInfo.InvariantCulture),
+            "-S", "stretch",
+            "-f",
+        };
+
+        // On Hyprland/Wayland, gamescope's default xdg backend deadlocks the pointer lock
+        // when Roblox grabs the mouse to rotate the camera: the view freezes for a moment
+        // and then snaps back to normal. Nesting through SDL/X11 keeps relative mouse
+        // events continuous, while --expose-wayland lets Sober run as a native Wayland
+        // client inside gamescope so its pointer lock goes through gamescope's compositor.
+        if (waylandSession && hasX11)
+        {
+            options.Add("--backend");
+            options.Add("sdl");
+        }
+
+        if (waylandSession)
+            options.Add("--expose-wayland");
+
+        // --force-grab-cursor keeps the mouse captured by the game: without it, moving
+        // the camera lets the cursor escape, and the game freezes or snaps the view back.
+        options.Add("--force-grab-cursor");
+
+        string arguments = $"{string.Join(' ', options)} -- flatpak run {FlatpakEnvArgs} {flatpakId} {commandLine}";
+        App.Logger.Debug($"Gamescope stretch command: {gamescope} {arguments}");
         return (gamescope, arguments);
     }
 
     /// <summary>
-    /// Returns the primary screen resolution used as the gamescope output size (-W/-H).
+    /// Returns the resolution of the monitor that holds the launcher window, used as the
+    /// gamescope output size (-W/-H). On X11 Avalonia reports the whole virtual screen
+    /// (every monitor combined), so this asks xrandr for the individual monitors first.
     /// Falls back to 1920x1080 when no window/screen is available.
     /// </summary>
     private static (int Width, int Height) ResolveOutputResolution()
@@ -181,6 +216,10 @@ internal sealed class SoberLauncher(IClientLayout layout, FlatpakProcessService 
             {
                 var lifetime = Avalonia.Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime;
                 var window = lifetime?.MainWindow ?? lifetime?.Windows.FirstOrDefault();
+
+                if (OperatingSystem.IsLinux() && TryReadXrandrOutput(window, out int xrandrWidth, out int xrandrHeight))
+                    return (xrandrWidth, xrandrHeight);
+
                 var bounds = window?.Screens.Primary?.Bounds ?? window?.Screens.All.FirstOrDefault()?.Bounds;
                 if (bounds is { Width: > 0, Height: > 0 } b)
                     return (b.Width, b.Height);
@@ -194,6 +233,95 @@ internal sealed class SoberLauncher(IClientLayout layout, FlatpakProcessService 
         catch
         {
             return (1920, 1080);
+        }
+    }
+
+    /// <summary>
+    /// Parses `xrandr --query` and returns the size of the connected monitor that contains
+    /// the launcher window. Avoids the combined X11 screen size when several monitors are attached.
+    /// </summary>
+    private static bool TryReadXrandrOutput(Avalonia.Controls.Window? window, out int width, out int height)
+    {
+        width = 0;
+        height = 0;
+
+        (int X, int Y)? point = null;
+        try
+        {
+            if (window is not null)
+            {
+                double scaling = window.RenderScaling;
+                var position = window.Position;
+                point = (
+                    position.X + (int)(window.ClientSize.Width * scaling / 2),
+                    position.Y + (int)(window.ClientSize.Height * scaling / 2));
+            }
+        }
+        catch
+        {
+        }
+
+        try
+        {
+            var startInfo = new ProcessStartInfo
+            {
+                FileName = "xrandr",
+                Arguments = "--query",
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = true,
+            };
+
+            using var process = Process.Start(startInfo);
+            if (process is null)
+                return false;
+
+            string output = process.StandardOutput.ReadToEnd();
+            if (!process.WaitForExit(1000))
+            {
+                try { process.Kill(); } catch { }
+                return false;
+            }
+
+            if (process.ExitCode != 0)
+                return false;
+
+            var monitors = new List<(int Width, int Height, int X, int Y, bool Primary)>();
+            var regex = new Regex(@"^\S+ connected( primary)? (\d+)x(\d+)\+(-?\d+)\+(-?\d+)", RegexOptions.Multiline);
+
+            foreach (Match match in regex.Matches(output))
+            {
+                int monitorWidth = int.Parse(match.Groups[2].Value, CultureInfo.InvariantCulture);
+                int monitorHeight = int.Parse(match.Groups[3].Value, CultureInfo.InvariantCulture);
+                int monitorX = int.Parse(match.Groups[4].Value, CultureInfo.InvariantCulture);
+                int monitorY = int.Parse(match.Groups[5].Value, CultureInfo.InvariantCulture);
+
+                if (monitorWidth > 0 && monitorHeight > 0)
+                    monitors.Add((monitorWidth, monitorHeight, monitorX, monitorY, match.Groups[1].Success));
+            }
+
+            if (monitors.Count == 0)
+                return false;
+
+            int index = -1;
+
+            if (point is { } p)
+                index = monitors.FindIndex(m => p.X >= m.X && p.X < m.X + m.Width && p.Y >= m.Y && p.Y < m.Y + m.Height);
+
+            if (index < 0)
+                index = monitors.FindIndex(m => m.Primary);
+
+            if (index < 0)
+                index = 0;
+
+            (width, height) = (monitors[index].Width, monitors[index].Height);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            App.Logger.Debug($"xrandr output resolution lookup failed: {ex.Message}");
+            return false;
         }
     }
 
